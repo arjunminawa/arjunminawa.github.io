@@ -4,13 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PiQuizBuddy - SSC & Railway Quiz</title>
-    
-    <!-- Pi Network का असली SDK लिंक (इसमें कोई बदलाव न करें) -->
     <script src="https://minepi.com"></script>
-    
-    <!-- आपके सवालों की फाइल -->
-    <script src="questions.js"></script>
-    
     <style>
         body { font-family: Arial, sans-serif; background: #1e1035; color: white; text-align: center; padding: 15px; margin: 0; }
         .card { background: #2d194d; border-radius: 15px; padding: 20px; max-width: 420px; margin: 15px auto; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
@@ -33,7 +27,7 @@
         <button class="lang-btn" onclick="toggleLang()" id="langBtn">Switch to English</button>
         
         <div id="loginScreen">
-            <p id="welcomeText" style="line-height: 1.5; margin-bottom: 20px;">100+ सवालों के बैंक से हर बार 25 नए सवालों का टेस्ट दें! अपने Pi अकाउंट से लॉगिन करें:</p>
+            <p id="welcomeText" style="line-height: 1.5; margin-bottom: 20px;">सवालों के बैंक से हर बार 25 नए सवालों का टेस्ट दें! अपने Pi अकाउंट से लॉगिन करें:</p>
             <button class="btn" onclick="loginWithPi()" id="loginBtn">Pi से लॉगिन करें (Pi Sign-In)</button>
         </div>
 
@@ -50,120 +44,31 @@
     </div>
 
     <script>
-        // 1. पेज लोड होते ही Pi SDK को चालू करें
-        window.addEventListener('load', function() {
-            if (window.Pi) {
-                window.Pi.init({ version: "2.0", sandbox: false });
-            }
-        });
-
-        var lang = 'hi';
-        var currentQ = 0;
-        var score = 0;
-        var username = "Pioneer";
-        var timerInterval;
-        var timeLeft = 15;
-        var quizQuestions = [];
-
-        function toggleLang() {
-            lang = (lang === 'hi') ? 'en' : 'hi';
-            document.getElementById('langBtn').innerText = (lang === 'hi') ? "Switch to English" : "हिंदी में बदलें";
-            document.getElementById('welcomeText').innerText = (lang === 'hi') ? "100+ सवालों के बैंक से हर बार 25 नए सवालों का टेस्ट दें! अपने Pi अकाउंट से लॉगिन करें:" : "Take a test of 25 random questions from our 100+ question bank! Sign in with Pi:";
-            document.getElementById('loginBtn').innerText = (lang === 'hi') ? "Pi से लॉगिन करें (Pi Sign-In)" : "Sign in with Pi";
-            if (!document.getElementById('quizScreen').classList.contains('hidden')) {
-                renderQuestionText();
-            }
-        }
-
-        async function loginWithPi() {
-            if (!window.Pi) {
-                alert("कृपया इस ऐप को केवल Pi Browser ऐप के अंदर खोलें।");
-                return;
-            }
-            try {
-                window.Pi.init({ version: "2.0", sandbox: false });
-                const scopes = ['username'];
-                const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
-                username = auth.user.username;
-                startQuiz();
-            } catch (err) {
-                alert("Login Error: " + err.message);
-            }
-        }
-
-        function onIncompletePaymentFound(payment) {
-            // अधूरे पेमेंट के लिए खाली फंक्शन (SDK के लिए जरूरी)
-        }
-
-        function startQuiz() {
-            if (typeof allQuestions === 'undefined' || !Array.isArray(allQuestions) || allQuestions.length === 0) {
-                alert("सवाल लोड नहीं हो पाए। सुनिश्चित करें कि questions.js फ़ाइल सही से अपलोड है और एक बार पेज Reload करें।");
-                return;
-            }
-            quizQuestions = allQuestions.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 25);
-            document.getElementById('loginScreen').classList.add('hidden');
-            document.getElementById('quizScreen').classList.remove('hidden');
-            currentQ = 0;
-            score = 0;
-            loadQuestion();
-        }
-
-        function startTimer() {
-            clearInterval(timerInterval);
-            timeLeft = 15;
-            document.getElementById('timerDisplay').innerText = "⏱ " + timeLeft + "s";
-            timerInterval = setInterval(function() {
-                timeLeft--;
-                document.getElementById('timerDisplay').innerText = "⏱ " + timeLeft + "s";
-                if (timeLeft <= 0) {
-                    clearInterval(timerInterval);
-                    currentQ++;
-                    loadQuestion();
-                }
-            }, 1000);
-        }
-
-        function loadQuestion() {
-            clearInterval(timerInterval);
-            document.getElementById('userGreeting').innerText = (lang === 'hi' ? "स्वागत है, @" : "Welcome, @") + username;
-            if (currentQ >= quizQuestions.length) {
-                document.getElementById('qCounter').innerText = "Done";
-                document.getElementById('timerDisplay').innerText = "";
-                document.getElementById('questionText').style.textAlign = "center";
-                document.getElementById('questionText').innerText = (lang === 'hi') ? "🎉 क्विज़ पूरा हुआ! आपका स्कोर: " + score + " / " + quizQuestions.length : "🎉 Quiz Completed! Your Score: " + score + " / " + quizQuestions.length;
-                document.getElementById('optionsBox').innerHTML = '<button class="btn" onclick="startQuiz()">' + (lang === 'hi' ? 'नए 25 सवाल खेलें' : 'Play 25 New Questions') + '</button>';
-                return;
-            }
-            document.getElementById('questionText').style.textAlign = "left";
-            document.getElementById('qCounter').innerText = (currentQ + 1) + " / " + quizQuestions.length;
-            document.getElementById('scoreDisplay').innerText = (lang === 'hi' ? "स्कोर: " : "Score: ") + score;
-            renderQuestionText();
-            startTimer();
-        }
-
-        function renderQuestionText() {
-            if (currentQ >= quizQuestions.length) return;
-            var qData = quizQuestions[currentQ][lang];
-            document.getElementById('questionText').innerText = "Q" + (currentQ + 1) + ". " + qData.q;
-            var box = document.getElementById('optionsBox');
-            box.innerHTML = "";
-            qData.opts.forEach(function(opt, index) {
-                var btn = document.createElement('button');
-                btn.className = "btn btn-opt";
-                btn.innerText = opt;
-                btn.onclick = function() { checkAnswer(index); };
-                box.appendChild(btn);
-            });
-        }
-
-        function checkAnswer(selected) {
-            clearInterval(timerInterval);
-            if (selected === quizQuestions[currentQ][lang].ans) {
-                score++;
-            }
-            currentQ++;
-            loadQuestion();
-        }
-    </script>
-</body>
-</html>
+        const allQuestions = [
+            { hi: { q: "भारतीय संविधान का जनक किसे कहा जाता है?", opts: ["महात्मा गांधी", "डॉ. बी.आर. अंबेडकर", "जवाहरलाल नेहरू", "सरदार पटेल"], ans: 1 }, en: { q: "Who is known as the Father of the Indian Constitution?", opts: ["Mahatma Gandhi", "Dr. B.R. Ambedkar", "Jawaharlal Nehru", "Sardar Patel"], ans: 1 } },
+            { hi: { q: "भारतीय रेलवे का राष्ट्रीयकरण किस वर्ष हुआ था?", opts: ["1947", "1950", "1951", "1955"], ans: 2 }, en: { q: "In which year was Indian Railways nationalized?", opts: ["1947", "1950", "1951", "1955"], ans: 2 } },
+            { hi: { q: "अनुच्छेद 123 के तहत राष्ट्रपति को कौन सी शक्ति प्राप्त है?", opts: ["क्षमादान", "अध्यादेश जारी करना", "आपातकाल", "संसद भंग करना"], ans: 1 }, en: { q: "Which power does the President have under Article 123?", opts: ["Pardon", "Promulgate Ordinances", "Emergency", "Dissolve Parliament"], ans: 1 } },
+            { hi: { q: "मगध महाजनपद की प्रारंभिक राजधानी कौन सी थी?", opts: ["पाटलिपुत्र", "वैशाली", "राजगृह", "चंपा"], ans: 2 }, en: { q: "What was the initial capital of Magadha Mahajanapada?", opts: ["Pataliputra", "Vaishali", "Rajagriha", "Champa"], ans: 2 } },
+            { hi: { q: "किस तत्व की विद्युत ऋणात्मकता सबसे अधिक होती है?", opts: ["क्लोरीन", "ऑक्सीजन", "फ्लोरीन", "नाइट्रोजन"], ans: 2 }, en: { q: "Which element has the highest electronegativity?", opts: ["Chlorine", "Oxygen", "Fluorine", "Nitrogen"], ans: 2 } },
+            { hi: { q: "1907 के सूरत अधिवेशन में कांग्रेस के अध्यक्ष कौन थे?", opts: ["दादाभाई नौरोजी", "रासबिहारी घोष", "गोखले", "तिलक"], ans: 1 }, en: { q: "Who was Congress President at the 1907 Surat Session?", opts: ["Dadabhai Naoroji", "Rashbehari Ghosh", "Gokhale", "Tilak"], ans: 1 } },
+            { hi: { q: "शरीर के तापमान को कौन सा अंग नियंत्रित करता है?", opts: ["सेरिबैलम", "मेडुला", "हाइपोथैलेमस", "थैलेमस"], ans: 2 }, en: { q: "Which part of the brain regulates body temperature?", opts: ["Cerebellum", "Medulla", "Hypothalamus", "Thalamus"], ans: 2 } },
+            { hi: { q: "भारत में 'शून्य काल' (Zero Hour) की शुरुआत कब हुई?", opts: ["1952", "1962", "1971", "1985"], ans: 1 }, en: { q: "When was 'Zero Hour' introduced in Indian Parliament?", opts: ["1952", "1962", "1971", "1985"], ans: 1 } },
+            { hi: { q: "रॉकेट किस सिद्धांत पर कार्य करता है?", opts: ["ऊर्जा संरक्षण", "द्रव्यमान संरक्षण", "रेखीय संवेग संरक्षण", "आवेग"], ans: 2 }, en: { q: "On which principle does a rocket work?", opts: ["Energy Conservation", "Mass Conservation", "Linear Momentum Conservation", "Impulse"], ans: 2 } },
+            { hi: { q: "अकबर के शासन में 'दहसाला बंदोबस्त' किसने लागू किया?", opts: ["बीरबल", "अबुल फ़ज़ल", "राजा टोडरमल", "मान सिंह"], ans: 2 }, en: { q: "Who implemented 'Dahsala Bandobast' under Akbar?", opts: ["Birbal", "Abul Fazl", "Raja Todar Mal", "Man Singh"], ans: 2 } },
+            { hi: { q: "भूपर्पटी में सर्वाधिक पाया जाने वाला धातु कौन सा है?", opts: ["लोहा", "एल्युमीनियम", "कैल्शियम", "सोडियम"], ans: 1 }, en: { q: "Most abundant metal in the Earth's crust is?", opts: ["Iron", "Aluminium", "Calcium", "Sodium"], ans: 1 } },
+            { hi: { q: "मतदान की आयु 21 से 18 वर्ष किस संशोधन से की गई?", opts: ["42वां", "44वां", "61वां", "73वां"], ans: 2 }, en: { q: "Voting age was reduced from 21 to 18 by which amendment?", opts: ["42nd", "44th", "61st", "73rd"], ans: 2 } },
+            { hi: { q: "ऑप्टिकल फाइबर किस सिद्धांत पर काम करता है?", opts: ["अपवर्तन", "पूर्ण आंतरिक परावर्तन", "प्रकीर्णन", "विवर्तन"], ans: 1 }, en: { q: "Optical fiber works on which principle?", opts: ["Refraction", "Total Internal Reflection", "Scattering", "Diffraction"], ans: 1 } },
+            { hi: { q: "चिल्का झील किस राज्य में स्थित है?", opts: ["आंध्र प्रदेश", "तमिलनाडु", "ओडिशा", "केरल"], ans: 2 }, en: { q: "In which state is Chilika Lake located?", opts: ["Andhra Pradesh", "Tamil Nadu", "Odisha", "Kerala"], ans: 2 } },
+            { hi: { q: "गुणसूत्र किस अवस्था में स्पष्ट दिखाई देते हैं?", opts: ["प्रोफ़ेज़", "मेटाफ़ेज़", "एनाफ़ेज़", "टेलोफ़ेज़"], ans: 1 }, en: { q: "In which stage are chromosomes clearly visible?", opts: ["Prophase", "Metaphase", "Anaphase", "Telophase"], ans: 1 } },
+            { hi: { q: "ग्रेशम का नियम किससे संबंधित है?", opts: ["मुद्रा प्रचलन", "मांग-आपूर्ति", "कर प्रणाली", "बैंकिंग"], ans: 0 }, en: { q: "Gresham's Law is related to?", opts: ["Currency circulation", "Demand-Supply", "Taxation", "Banking"], ans: 0 } },
+            { hi: { q: "जुते हुए खेत के साक्ष्य कहाँ से मिले हैं?", opts: ["लोथल", "कालीबंगा", "धोलावीरा", "हड़प्पा"], ans: 1 }, en: { q: "Evidence of a ploughed field was found at?", opts: ["Lothal", "Kalibangan", "Dholavira", "Harappa"], ans: 1 } },
+            { hi: { q: "निम्न में से कौन अदिश राशि (Scalar) है?", opts: ["वेग", "बल", "संवेग", "विद्युत विभव"], ans: 3 }, en: { q: "Which of the following is a scalar quantity?", opts: ["Velocity", "Force", "Momentum", "Electric Potential"], ans: 3 } },
+            { hi: { q: "RBI का राष्ट्रीयकरण किस वर्ष हुआ था?", opts: ["1935", "1947", "1949", "1955"], ans: 2 }, en: { q: "When was RBI nationalized?", opts: ["1935", "1947", "1949", "1955"], ans: 2 } },
+            { hi: { q: "विजयनगर साम्राज्य की स्थापना किसने की थी?", opts: ["कृष्णदेव राय", "हरिहर और बुक्का", "देवराय", "सदाशिव"], ans: 1 }, en: { q: "Who founded the Vijayanagara Empire?", opts: ["Krishnadevaraya", "Harihara and Bukka", "Deva Raya", "Sadasiva"], ans: 1 } },
+            { hi: { q: "पीतल किन दो धातुओं का मिश्रण है?", opts: ["तांबा-टिन", "तांबा-जस्ता", "लोहा-कार्बन", "सीसा-टिन"], ans: 1 }, en: { q: "Brass is an alloy of which metals?", opts: ["Copper-Tin", "Copper-Zinc", "Iron-Carbon", "Lead-Tin"], ans: 1 } },
+            { hi: { q: "दलबदल विरोधी कानून किस अनुसूची में है?", opts: ["आठवीं", "नौवीं", "दसवीं", "ग्यारहवीं"], ans: 2 }, en: { q: "Anti-defection law is in which Schedule?", opts: ["Eighth", "Ninth", "Tenth", "Eleventh"], ans: 2 } },
+            { hi: { q: "जोजिला दर्रा किसे जोड़ता है?", opts: ["श्रीनगर-लेह", "मनाली-लेह", "शिमला-तिब्बत", "जम्मू-श्रीनगर"], ans: 0 }, en: { q: "Zoji La Pass connects?", opts: ["Srinagar-Leh", "Manali-Leh", "Shimla-Tibet", "Jammu-Srinagar"], ans: 0 } },
+            { hi: { q: "विटामिन B12 का रासायनिक नाम क्या है?", opts: ["थायमिन", "राइबोफ्लेविन", "साइनोकोबालामिन", "रेटिनॉल"], ans: 2 }, en: { q: "Chemical name of Vitamin B12 is?", opts: ["Thiamine", "Riboflavin", "Cyanocobalamin", "Retinol"], ans: 2 } },
+            { hi: { q: "'रक्त और लौह' की नीति किसने अपनाई थी?", opts: ["इल्तुतमिश", "अलाउद्दीन खिलजी", "बलबन", "बाबर"], ans: 2 }, en: { q: "Who adopted the 'Blood and Iron' policy?", opts: ["Iltutmish", "Alauddin Khilji", "Balban", "Babur"], ans: 2 } },
+            { hi: { q: "आंख के किस भाग पर प्रतिबिंब बनता है?", opts: ["कॉर्निया", "आइरिस", "रेटिना", "पुतली"], ans: 2 }, en: { q: "Image is formed on which part of the eye?", opts: ["Cornea", "Iris", "Retina", "Pupil"], ans: 2 } },
+            { hi: { q: "केंद्रीय चावल अनुसंधान संस्थान कहाँ है?", opts: ["शिमला", "कटक", "नागपुर", "लखनऊ"], ans: 1 }, en: { q: "Central Rice Research Institute is located at?", opts: ["Shimla", "Cuttack", "Nagpur", "Lucknow"], ans: 1 } },

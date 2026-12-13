@@ -4,9 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PiQuizBuddy - SSC & Railway Quiz</title>
-    <!-- 1. सबसे पहले Pi SDK को यहाँ सही लिंक से लोड करें -->
+    
+    <!-- Pi Network का असली SDK लिंक (इसमें कोई बदलाव न करें) -->
     <script src="https://minepi.com"></script>
+    
+    <!-- आपके सवालों की फाइल -->
     <script src="questions.js"></script>
+    
     <style>
         body { font-family: Arial, sans-serif; background: #1e1035; color: white; text-align: center; padding: 15px; margin: 0; }
         .card { background: #2d194d; border-radius: 15px; padding: 20px; max-width: 420px; margin: 15px auto; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
@@ -46,10 +50,12 @@
     </div>
 
     <script>
-        // 2. पेज लोड होते ही Pi SDK को शुरू (Init) करें
-        if (window.Pi) {
-            window.Pi.init({ version: "2.0", sandbox: false });
-        }
+        // 1. पेज लोड होते ही Pi SDK को चालू करें
+        window.addEventListener('load', function() {
+            if (window.Pi) {
+                window.Pi.init({ version: "2.0", sandbox: false });
+            }
+        });
 
         var lang = 'hi';
         var currentQ = 0;
@@ -57,7 +63,7 @@
         var username = "Pioneer";
         var timerInterval;
         var timeLeft = 15;
-        var quizQuestions = new Array();
+        var quizQuestions = [];
 
         function toggleLang() {
             lang = (lang === 'hi') ? 'en' : 'hi';
@@ -71,11 +77,13 @@
 
         async function loginWithPi() {
             if (!window.Pi) {
-                alert("Pi SDK लोड नहीं हुआ है। कृपया इस ऐप को Pi Browser में खोलें।");
+                alert("कृपया इस ऐप को केवल Pi Browser ऐप के अंदर खोलें।");
                 return;
             }
             try {
-                const auth = await window.Pi.authenticate(['username'], onIncompletePaymentFound);
+                window.Pi.init({ version: "2.0", sandbox: false });
+                const scopes = ['username'];
+                const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
                 username = auth.user.username;
                 startQuiz();
             } catch (err) {
@@ -83,11 +91,13 @@
             }
         }
 
-        function onIncompletePaymentFound(payment) {}
+        function onIncompletePaymentFound(payment) {
+            // अधूरे पेमेंट के लिए खाली फंक्शन (SDK के लिए जरूरी)
+        }
 
         function startQuiz() {
-            if (typeof allQuestions === 'undefined' || allQuestions.length === 0) {
-                alert("सवाल लोड हो रहे हैं, कृपया 1 बार पेज Reload करें।");
+            if (typeof allQuestions === 'undefined' || !Array.isArray(allQuestions) || allQuestions.length === 0) {
+                alert("सवाल लोड नहीं हो पाए। सुनिश्चित करें कि questions.js फ़ाइल सही से अपलोड है और एक बार पेज Reload करें।");
                 return;
             }
             quizQuestions = allQuestions.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 25);

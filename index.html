@@ -1,70 +1,63 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PiQuizBuddy</title>
+<script src="https://minepi.com"></script>
+<style>
+body { background:#1e1035; color:#fff; font-family:sans-serif; text-align:center; padding:20px; }
+.box { background:#2d194d; padding:20px; border-radius:12px; max-width:400px; margin:auto; }
+button { background:#f6b93b; color:#000; border:none; padding:12px; width:100%; border-radius:8px; font-weight:bold; font-size:16px; margin-top:10px; cursor:pointer; }
+.opt { background:#432870; color:#fff; text-align:left; font-weight:normal; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2 style="color:#f6b93b;">PiQuizBuddy</h2>
+  <div id="loginBox">
+    <p>अपने Pi अकाउंट से लॉगिन करके क्विज़ शुरू करें:</p>
+    <button onclick="startPi()">Pi से लॉगिन करें</button>
+  </div>
+  <div id="quizBox" style="display:none;">
+    <p id="user" style="color:#f6b93b;"></p>
+    <h4 id="qText" style="text-align:left;"></h4>
+    <div id="opts"></div>
+  </div>
+</div>
+<script>
+const data = [
+  { q: "संविधान का जनक किसे कहते हैं?", o: ["गांधी जी", "डॉ. अंबेडकर", "नेहरू जी"], a: 1 },
+  { q: "भारत की सबसे लंबी नदी कौन सी है?", o: ["यमुना", "गंगा", "गोदावरी"], a: 1 },
+  { q: "कोशिका का पावरहाउस क्या है?", o: ["राइबोसोम", "माइटोकॉन्ड्रिया", "केंद्रक"], a: 1 },
+  { q: "सूर्य के सबसे निकट ग्रह कौन सा है?", o: ["शुक्र", "बुध", "मंगल"], a: 1 },
+  { q: "विश्व पर्यावरण दिवस कब होता है?", o: ["5 जून", "8 मार्च", "22 अप्रैल"], a: 0 }
 ];
-
-window.addEventListener('load', function() {
-    if (window.Pi) { window.Pi.init({ version: "2.0", sandbox: false }); }
-});
-
-var lang = 'hi', currentQ = 0, score = 0, username = "Pioneer", timerInterval, timeLeft = 15, quizQuestions = [];
-
-function toggleLang() {
-    lang = (lang === 'hi') ? 'en' : 'hi';
-    document.getElementById('langBtn').innerText = (lang === 'hi') ? "Switch to English" : "हिंदी में बदलें";
-    document.getElementById('welcomeText').innerText = (lang === 'hi') ? "सवालों के बैंक से हर बार 25 नए सवालों का टेस्ट दें! अपने Pi अकाउंट से लॉगिन करें:" : "Take a test of 25 random questions! Sign in with Pi:";
-    document.getElementById('loginBtn').innerText = (lang === 'hi') ? "Pi से लॉगिन करें (Pi Sign-In)" : "Sign in with Pi";
-    if (!document.getElementById('quizScreen').classList.contains('hidden')) { renderQuestionText(); }
+let idx = 0, pts = 0;
+window.onload = () => { if(window.Pi) Pi.init({ version: "2.0", sandbox: false }); };
+async function startPi() {
+  if(!window.Pi) return alert("कृपया Pi Browser में खोलें");
+  try {
+    const auth = await Pi.authenticate(['username'], ()=>{});
+    document.getElementById('user').innerText = "स्वागत है, @" + auth.user.username;
+    document.getElementById('loginBox').style.display = 'none';
+    document.getElementById('quizBox').style.display = 'block';
+    showQ();
+  } catch(e) { alert("Error: " + e.message); }
 }
-
-async function loginWithPi() {
-    if (!window.Pi) { alert("कृपया इस ऐप को केवल Pi Browser में खोलें।"); return; }
-    try {
-        window.Pi.init({ version: "2.0", sandbox: false });
-        var auth = await window.Pi.authenticate(['username'], function(p) {});
-        username = auth.user.username;
-        startQuiz();
-    } catch (err) { alert("Login Error: " + err.message); }
-}
-
-function startQuiz() {
-    quizQuestions = allQuestions.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 25);
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('quizScreen').classList.remove('hidden');
-    currentQ = 0; score = 0; loadQuestion();
-}
-
-function startTimer() {
-    clearInterval(timerInterval); timeLeft = 15;
-    document.getElementById('timerDisplay').innerText = "⏱ " + timeLeft + "s";
-    timerInterval = setInterval(function() {
-        timeLeft--;
-        document.getElementById('timerDisplay').innerText = "⏱ " + timeLeft + "s";
-        if (timeLeft <= 0) { clearInterval(timerInterval); currentQ++; loadQuestion(); }
-    }, 1000);
-}
-
-function loadQuestion() {
-    clearInterval(timerInterval);
-    document.getElementById('userGreeting').innerText = (lang === 'hi' ? "स्वागत है, @" : "Welcome, @") + username;
-    if (currentQ >= quizQuestions.length) {
-        document.getElementById('qCounter').innerText = "Done";
-        document.getElementById('timerDisplay').innerText = "";
-        document.getElementById('questionText').innerText = (lang === 'hi') ? "🎉 स्कोर: " + score + " / " + quizQuestions.length : "🎉 Score: " + score + " / " + quizQuestions.length;
-        document.getElementById('optionsBox').innerHTML = '<button class="btn" onclick="startQuiz()">Restart</button>';
-        return;
-    }
-    document.getElementById('qCounter').innerText = (currentQ + 1) + " / " + quizQuestions.length;
-    document.getElementById('scoreDisplay').innerText = (lang === 'hi' ? "स्कोर: " : "Score: ") + score;
-    renderQuestionText(); startTimer();
-}
-
-function renderQuestionText() {
-    var qData = quizQuestions[currentQ][lang];
-    document.getElementById('questionText').innerText = "Q" + (currentQ + 1) + ". " + qData.q;
-    var box = document.getElementById('optionsBox'); box.innerHTML = "";
-    qData.opts.forEach(function(opt, idx) {
-        var btn = document.createElement('button'); btn.className = "btn btn-opt"; btn.innerText = opt;
-        btn.onclick = function() { clearInterval(timerInterval); if (idx === qData.ans) { score++; } currentQ++; loadQuestion(); };
-        box.appendChild(btn);
-    });
+function showQ() {
+  if(idx >= data.length) {
+    document.getElementById('qText').innerText = "स्कोर: " + pts + " / " + data.length;
+    document.getElementById('opts').innerHTML = '<button onclick="idx=0;pts=0;showQ();">फिर खेलें</button>';
+    return;
+  }
+  document.getElementById('qText').innerText = (idx+1) + ". " + data[idx].q;
+  const box = document.getElementById('opts'); box.innerHTML = "";
+  data[idx].o.forEach((txt, i) => {
+    const b = document.createElement('button'); b.className = 'opt'; b.innerText = txt;
+    b.onclick = () => { if(i === data[idx].a) pts++; idx++; showQ(); };
+    box.appendChild(b);
+  });
 }
 </script>
 </body>

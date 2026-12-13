@@ -1,175 +1,145 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PiQuizBuddy Pro - Mock Test, PYQ & PDF</title>
-<script src="https://minepi.com"></script>
-<style>
-  * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-  body { background: #f0f2f5; color: #1a1a2e; margin: 0; padding: 0; }
-  .header { background: #1e1035; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-  .header h2 { margin: 0; font-size: 20px; color: #f6b93b; }
-  .user-badge { background: #3b2263; padding: 5px 10px; border-radius: 20px; font-size: 12px; color: #f6b93b; font-weight: bold; }
-  .container { max-width: 480px; margin: 0 auto; padding: 14px; padding-bottom: 70px; }
-  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-  .btn { background: #1e1035; color: #f6b93b; border: none; padding: 12px 16px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 8px; }
-  .btn-gold { background: #f6b93b; color: #1e1035; }
-  .btn-outline { background: #fff; color: #1e1035; border: 1.5px solid #1e1035; }
-  
-  /* Tabs */
-  .nav-tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
-  .tab { flex: 1; background: #fff; border: 1px solid #ddd; padding: 10px 8px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; text-align: center; color: #555; }
-  .tab.active { background: #1e1035; color: #f6b93b; border-color: #1e1035; }
-
-  /* Test Card */
-  .test-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 12px 0; }
-  .test-item:last-child { border-bottom: none; }
-  .tag { display: inline-block; background: #e8f5e9; color: #2e7d32; font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: bold; margin-bottom: 4px; }
-  .tag-pyq { background: #fff3e0; color: #ef6c00; }
-  .start-sm { background: #2ecc71; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 13px; }
-
-  /* Exam Interface (TCS/Testbook Style) */
-  .exam-top { background: #1e1035; color: #fff; padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; }
-  .marks-badge { font-size: 11px; background: #3b2263; padding: 3px 8px; border-radius: 4px; }
-  .opt-btn { display: block; width: 100%; text-align: left; background: #f8f9fa; border: 1.5px solid #dce1e7; padding: 12px; border-radius: 8px; margin: 8px 0; font-size: 14px; cursor: pointer; color: #222; }
-  .opt-btn.selected { background: #e3f2fd; border-color: #1976d2; font-weight: bold; color: #0d47a1; }
-  .palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; }
-  .p-num { width: 32px; height: 32px; border-radius: 6px; border: 1px solid #ccc; background: #fff; font-size: 12px; font-weight: bold; cursor: pointer; }
-  .p-num.ans { background: #2ecc71; color: #fff; border-color: #2ecc71; }
-  .p-num.rev { background: #9b59b6; color: #fff; border-color: #9b59b6; }
-  .p-num.curr { border: 2px solid #1e1035; }
-
-  /* Analysis & PDF */
-  .sol-box { background: #f1f8e9; border-left: 4px solid #4caf50; padding: 10px; margin-top: 8px; border-radius: 6px; font-size: 13px; color: #1b5e20; }
-  .hidden { display: none; }
-  @media print { .no-print { display: none !important; } }
-</style>
-</head>
-<body>
-
-<div class="header no-print">
-  <h2>PiQuizBuddy <span style="font-size:11px; color:#fff;">PRO</span></h2>
-  <div class="user-badge" id="userBadge">Guest Pioneer</div>
+      <div style="display:flex; justify-content:space-around; background:#f8f9fa; padding:12px; border-radius:8px; margin:12px 0;">
+        <div><small>कुल अंक</small><br><b id="totalMarks" style="font-size:18px; color:#1e1035;">0</b></div>
+        <div><small>सही / गलत</small><br><b id="rightWrong" style="font-size:18px; color:#2ecc71;">0 / 0</b></div>
+        <div><small>रैंक</small><br><b id="userRank" style="font-size:18px; color:#e67e22;">#1</b></div>
+      </div>
+      <button class="btn btn-gold" onclick="window.print()">📥 रिज़ल्ट PDF सेव करें</button>
+      <button class="btn btn-outline" onclick="goHome()">🏠 होम पर जाएं</button>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0; font-size:16px;">💡 विस्तृत सॉल्यूशन</h3>
+      <div id="solutionsContainer"></div>
+    </div>
+  </div>
 </div>
 
-<div class="container">
-  <!-- 1. लॉगिन स्क्रीन -->
-  <div id="loginView" class="card" style="text-align:center; margin-top:30px;">
-    <h2 style="color:#1e1035;">Careerwill & Testbook स्टाइल टेस्ट</h2>
-    <p style="color:#555; font-size:14px; line-height:1.5;">SSC, Railway, Banking के लाइव मॉक टेस्ट, PYQ पेपर, नेगेटिव मार्किंग (-0.25), विस्तृत सॉल्यूशन और PDF नोट्स एक ही जगह!</p>
-    <button class="btn btn-gold" onclick="loginPi()">Pi अकाउंट से लॉगिन करें</button>
-    <button class="btn btn-outline" onclick="enterGuest()">बिना लॉगिन के डेमो देखें (Guest)</button>
-  </div>
+<script>
+const DB = [
+  { cat: ["SSC_MIX", "PYQ_SSC"], sub: "Polity", q: "अनुच्छेद 123 के तहत राष्ट्रपति को कौन सी शक्ति प्राप्त है?", o: ["क्षमादान", "अध्यादेश जारी करना", "आपातकाल", "संसद भंग करना"], a: 1, exp: "अनुच्छेद 123 के तहत राष्ट्रपति संसद के विश्रांतिकाल में अध्यादेश जारी कर सकता है।" },
+  { cat: ["SSC_MIX", "RAILWAY"], sub: "History", q: "1907 के सूरत अधिवेशन में कांग्रेस के अध्यक्ष कौन थे?", o: ["दादाभाई नौरोजी", "रासबिहारी घोष", "गोखले", "तिलक"], a: 1, exp: "1907 के सूरत अधिवेशन की अध्यक्षता रासबिहारी घोष ने की थी।" },
+  { cat: ["SSC_MIX", "RAILWAY", "PYQ_SCI"], sub: "Physics", q: "ऑप्टिकल फाइबर किस सिद्धांत पर काम करता है?", o: ["अपवर्तन", "पूर्ण आंतरिक परावर्तन", "प्रकीर्णन", "विवर्तन"], a: 1, exp: "ऑप्टिकल फाइबर पूर्ण आंतरिक परावर्तन (Total Internal Reflection) पर काम करता है।" },
+  { cat: ["SSC_MIX", "RAILWAY", "PYQ_SCI"], sub: "Biology", q: "रक्त का थक्का जमने में कौन सा विटामिन सहायक है?", o: ["विटामिन A", "विटामिन B", "विटामिन D", "विटामिन K"], a: 3, exp: "विटामिन K रक्त का थक्का जमाने वाले प्रोटीन बनाने में मदद करता है।" },
+  { cat: ["SSC_MIX", "PYQ_SSC", "PYQ_SCI"], sub: "Chemistry", q: "किस तत्व की विद्युत ऋणात्मकता सबसे अधिक होती है?", o: ["क्लोरीन", "ऑक्सीजन", "फ्लोरीन", "नाइट्रोजन"], a: 2, exp: "फ्लोरीन (F) की विद्युत ऋणात्मकता सबसे अधिक (3.98) होती है।" },
+  { cat: ["SSC_MIX", "MATH_RES", "PYQ_SSC"], sub: "Maths", q: "यदि किसी वस्तु को ₹600 में बेचने पर 20% लाभ होता है, तो क्रय मूल्य क्या है?", o: ["₹480", "₹500", "₹520", "₹450"], a: 1, exp: "120% = 600, इसलिए 100% = (600/120) × 100 = ₹500।" },
+  { cat: ["SSC_MIX", "MATH_RES"], sub: "Reasoning", q: "श्रृंखला पूरी करें: 2, 6, 12, 20, 30, ?", o: ["40", "42", "44", "38"], a: 1, exp: "अंतर +4, +6, +8, +10, +12 है। अतः 30 + 12 = 42।" },
+  { cat: ["SSC_MIX", "PYQ_SSC"], sub: "English", q: "Synonym of 'ABUNDANT':", o: ["Scarce", "Plentiful", "Rare", "Tiny"], a: 1, exp: "'Abundant' का अर्थ प्रचुर होता है, जिसका सही Synonym 'Plentiful' है।" },
+  { cat: ["RAILWAY", "PYQ_SCI"], sub: "Physics", q: "रॉकेट किस सिद्धांत पर कार्य करता है?", o: ["ऊर्जा संरक्षण", "द्रव्यमान संरक्षण", "रेखीय संवेग संरक्षण", "आवेग"], a: 2, exp: "रॉकेट रेखीय संवेग संरक्षण के सिद्धांत पर कार्य करता है।" },
+  { cat: ["MATH_RES"], sub: "Maths", q: "12, 15 और 20 का LCM क्या होगा?", o: ["40", "60", "80", "120"], a: 1, exp: "12, 15 और 20 का लघुत्तम समापवर्त्य 60 है।" }
+];
 
-  <!-- 2. मुख्य डैशबोर्ड -->
-  <div id="homeView" class="hidden">
-    <div class="nav-tabs">
-      <div class="tab active" onclick="switchTab('tests', this)">📝 मॉक टेस्ट</div>
-      <div class="tab" onclick="switchTab('pyq', this)">📜 PYQ पेपर</div>
-      <div class="tab" onclick="switchTab('pdfs', this)">📄 PDF नोट्स</div>
-    </div>
+let username = "Pioneer", examQs = [], answers = {}, reviews = {}, curIdx = 0, timerObj, secLeft = 300;
 
-    <!-- Mock Tests Tab -->
-    <div id="tab-tests" class="card">
-      <h3 style="margin-top:0; font-size:16px;">🔥 लाइव टेस्ट सीरीज़ (Negative Marking: -0.25)</h3>
-      <div class="test-item">
-        <div>
-          <span class="tag">ALL INDIA LIVE</span>
-          <div style="font-weight:bold; font-size:15px;">SSC CGL / CHSL Full Mix Mock</div>
-          <div style="font-size:12px; color:#666;">8 सवाल • 5 मिनट • +2 / -0.25 अंक</div>
-        </div>
-        <button class="start-sm" onclick="startExam('SSC_MIX')">Start</button>
-      </div>
-      <div class="test-item">
-        <div>
-          <span class="tag">RAILWAY SPECIAL</span>
-          <div style="font-weight:bold; font-size:15px;">RRB NTPC & Group D Science + GK</div>
-          <div style="font-size:12px; color:#666;">5 सवाल • 4 मिनट • +2 / -0.25 अंक</div>
-        </div>
-        <button class="start-sm" onclick="startExam('RAILWAY')">Start</button>
-      </div>
-      <div class="test-item">
-        <div>
-          <span class="tag">MATH & REASONING</span>
-          <div style="font-weight:bold; font-size:15px;">Maths & Reasoning Speed Booster</div>
-          <div style="font-size:12px; color:#666;">5 सवाल • 5 मिनट • +2 / -0.25 अंक</div>
-        </div>
-        <button class="start-sm" onclick="startExam('MATH_RES')">Start</button>
-      </div>
-    </div>
+window.onload = () => { if (window.Pi) window.Pi.init({ version: "2.0", sandbox: false }); };
 
-    <!-- PYQ Tab -->
-    <div id="tab-pyq" class="card hidden">
-      <h3 style="margin-top:0; font-size:16px;">📜 पिछले वर्षों के असली पेपर (PYQ)</h3>
-      <div class="test-item">
-        <div>
-          <span class="tag tag-pyq">SSC CGL 2024 PYQ</span>
-          <div style="font-weight:bold; font-size:15px;">SSC CGL Tier-1 (Shift 1 Memory Based)</div>
-          <div style="font-size:12px; color:#666;">विस्तृत सॉल्यूशन के साथ • -0.25 नेगेटिव मार्किंग</div>
-        </div>
-        <button class="start-sm" onclick="startExam('PYQ_SSC')">Solve</button>
-      </div>
-      <div class="test-item">
-        <div>
-          <span class="tag tag-pyq">RAILWAY PYQ</span>
-          <div style="font-weight:bold; font-size:15px;">Railway Previous Year General Science</div>
-          <div style="font-size:12px; color:#666;">Physics, Chemistry, Biology PYQ</div>
-        </div>
-        <button class="start-sm" onclick="startExam('PYQ_SCI')">Solve</button>
-      </div>
-    </div>
+async function loginPi() {
+  if (!window.Pi) return alert("कृपया Pi Browser में खोलें या Guest बटन दबाएं।");
+  try {
+    const auth = await window.Pi.authenticate(['username'], () => {});
+    username = "@" + auth.user.username;
+    enterApp();
+  } catch (e) { alert("Login Error: " + e.message); }
+}
 
-    <!-- PDF Notes Tab -->
-    <div id="tab-pdfs" class="card hidden">
-      <h3 style="margin-top:0; font-size:16px;">📄 फ्री स्टडी नोट्स और फॉर्मूला PDF</h3>
-      <div class="test-item">
-        <div>
-          <div style="font-weight:bold; font-size:14px;">📘 भारतीय संविधान के 50 महत्वपूर्ण अनुच्छेद</div>
-          <div style="font-size:12px; color:#666;">SSC & Railway वन-लाइनर नोट्स</div>
-        </div>
-        <button class="start-sm" style="background:#1e1035;" onclick="openNotes('polity')">पढ़ें / PDF</button>
-      </div>
-      <div class="test-item">
-        <div>
-          <div style="font-weight:bold; font-size:14px;">📗 सामान्य विज्ञान (विटामिन, मात्रक व सूत्र)</div>
-          <div style="font-size:12px; color:#666;">रिवीज़न शॉर्ट नोट्स</div>
-        </div>
-        <button class="start-sm" style="background:#1e1035;" onclick="openNotes('science')">पढ़ें / PDF</button>
-      </div>
-      <div id="pdfViewer" class="hidden" style="margin-top:12px; background:#fffde7; padding:12px; border-radius:8px; border:1px solid #fbc02d; text-align:left; font-size:13px;"></div>
-    </div>
-  </div>
+function enterGuest() { username = "Guest Pioneer"; enterApp(); }
 
-  <!-- 3. असली परीक्षा स्क्रीन (TCS / Testbook पैटर्न) -->
-  <div id="examView" class="hidden">
-    <div class="exam-top">
-      <span id="examTitle" style="font-weight:bold; color:#f6b93b;">Mock Test</span>
-      <span id="examTimer" style="font-weight:bold; color:#ff7675;">⏱ 05:00</span>
-      <span class="marks-badge">+2.0 | -0.25</span>
-    </div>
+function enterApp() {
+  document.getElementById('userBadge').innerText = username;
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('homeView').classList.remove('hidden');
+}
 
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; font-size:12px; color:#666; margin-bottom:8px;">
-        <span id="qNumber">प्रश्न 1 / 5</span>
-        <span id="qSubject" style="font-weight:bold; color:#1e1035;">GK</span>
-      </div>
-      <div id="qText" style="font-weight:bold; font-size:16px; line-height:1.4; margin-bottom:12px;"></div>
-      <div id="optionsContainer"></div>
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['tests', 'pyq', 'pdfs'].forEach(id => document.getElementById('tab-' + id).classList.add('hidden'));
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+}
 
-      <div style="display:flex; gap:8px; margin-top:14px;">
-        <button class="btn btn-outline" style="margin:0; font-size:13px;" onclick="prevQ()">⬅ पिछला</button>
-        <button class="btn" style="margin:0; font-size:13px; background:#9b59b6; color:#fff;" onclick="markReview()">Review</button>
-        <button class="btn btn-gold" style="margin:0; font-size:13px;" onclick="nextQ()">अगला ➡</button>
-      </div>
+function openNotes(topic) {
+  const v = document.getElementById('pdfViewer');
+  v.classList.remove('hidden');
+  v.innerHTML = (topic === 'polity')
+    ? "<b>📘 संविधान नोट्स:</b><br>• अनुच्छेद 14: समानता का अधिकार<br>• अनुच्छेद 17: अस्पृश्यता का अंत<br>• अनुच्छेद 123: राष्ट्रपति अध्यादेश<br><button class='btn btn-gold' onclick='window.print()'>📥 PDF सेव करें</button>"
+    : "<b>📗 विज्ञान नोट्स:</b><br>• विद्युत धारा: एम्पीयर | लेंस क्षमता: डायोप्टर<br>• विटामिन K: रक्त का थक्का<br>• शुष्क बर्फ: ठोस CO2<br><button class='btn btn-gold' onclick='window.print()'>📥 PDF सेव करें</button>";
+}
 
-      <div class="palette" id="questionPalette"></div>
-      <button class="btn" style="background:#e74c3c; color:#fff; margin-top:14px;" onclick="submitExam()">टेस्ट सबमिट करें (Submit Test)</button>
-    </div>
-  </div>
+function startExam(type) {
+  examQs = DB.filter(q => q.cat.includes(type));
+  answers = {}; reviews = {}; curIdx = 0; secLeft = examQs.length * 45;
+  document.getElementById('examTitle').innerText = type;
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('examView').classList.remove('hidden');
+  renderQ();
+  clearInterval(timerObj);
+  timerObj = setInterval(() => {
+    secLeft--;
+    let m = Math.floor(secLeft / 60), s = secLeft % 60;
+    document.getElementById('examTimer').innerText = "⏱ " + m + ":" + (s < 10 ? "0" : "") + s;
+    if (secLeft <= 0) submitExam();
+  }, 1000);
+}
 
-  <!-- 4. स्कोरकार्ड और विस्तृत सॉल्यूशन स्क्रीन -->
-  <div id="resultView" class="hidden">
-    <div class="card" style="text-align:center;">
-      <h2 style="color:#1e1035; margin-bottom:4px;">📊 परीक्षा परिणाम (Scorecard)</h2>
-      <p id="resUser" style="color:#666; font-size:13px; margin-top:0;"></p>
+function renderQ() {
+  const q = examQs[curIdx];
+  document.getElementById('qNumber').innerText = "प्रश्न " + (curIdx + 1) + " / " + examQs.length;
+  document.getElementById('qSubject').innerText = q.sub;
+  document.getElementById('qText').innerText = "Q" + (curIdx + 1) + ". " + q.q;
+  const box = document.getElementById('optionsContainer');
+  box.innerHTML = "";
+  q.o.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn' + (answers[curIdx] === i ? ' selected' : '');
+    b.innerText = ['A', 'B', 'C', 'D'][i] + ". " + opt;
+    b.onclick = () => { answers[curIdx] = i; renderQ(); };
+    box.appendChild(b);
+  });
+  renderPalette();
+}
+
+function renderPalette() {
+  const p = document.getElementById('questionPalette');
+  p.innerHTML = "";
+  examQs.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'p-num' + (reviews[i] ? ' rev' : (answers[i] !== undefined ? ' ans' : ''));
+    b.innerText = i + 1;
+    b.onclick = () => { curIdx = i; renderQ(); };
+    p.appendChild(b);
+  });
+}
+
+function nextQ() { if (curIdx < examQs.length - 1) { curIdx++; renderQ(); } }
+function prevQ() { if (curIdx > 0) { curIdx--; renderQ(); } }
+function markReview() { reviews[curIdx] = !reviews[curIdx]; renderPalette(); }
+
+function submitExam() {
+  clearInterval(timerObj);
+  let right = 0, wrong = 0;
+  const solBox = document.getElementById('solutionsContainer');
+  solBox.innerHTML = "";
+  examQs.forEach((q, i) => {
+    const uAns = answers[i];
+    let status = "छोड़ा गया", color = "#7f8c8d";
+    if (uAns !== undefined) {
+      if (uAns === q.a) { right++; status = "सही (+2)"; color = "#2ecc71"; }
+      else { wrong++; status = "गलत (-0.25)"; color = "#e74c3c"; }
+    }
+    solBox.innerHTML += '<div style="border-bottom:1px solid #eee; padding:10px 0; text-align:left; font-size:14px;"><b>Q' + (i + 1) + '. ' + q.q + '</b><br><span style="color:' + color + '; font-weight:bold; font-size:12px;">' + status + '</span> | सही उत्तर: <b>' + q.o[q.a] + '</b><div class="sol-box">💡 <b>हल:</b> ' + q.exp + '</div></div>';
+  });
+  const score = (right * 2) - (wrong * 0.25);
+  document.getElementById('resUser').innerText = "छात्र: " + username;
+  document.getElementById('totalMarks').innerText = score + " / " + (examQs.length * 2);
+  document.getElementById('rightWrong').innerText = right + " सही / " + wrong + " गलत";
+  document.getElementById('userRank').innerText = "#" + Math.max(1, 15 - right * 2);
+  document.getElementById('examView').classList.add('hidden');
+  document.getElementById('resultView').classList.remove('hidden');
+}
+
+function goHome() {
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('homeView').classList.remove('hidden');
+}
+</script>
+</body>
+</html>

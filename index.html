@@ -161,3 +161,48 @@ function startTimer() {
 function showQ() {
   clearInterval(timer);
   if (idx >= currentList.length) {
+    showResult();
+    return;
+  }
+  const item = currentList[idx];
+  document.getElementById('qCount').innerText = (idx + 1) + "/" + currentList.length;
+  document.getElementById('liveScore').innerText = "Score: " + pts;
+  document.getElementById('qText').innerText = "Q" + (idx + 1) + ". " + item.q;
+  const box = document.getElementById('opts');
+  box.innerHTML = "";
+  item.o.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = "btn opt";
+    b.innerText = txt;
+    b.onclick = () => {
+      clearInterval(timer);
+      const isRight = (i === item.a);
+      if (isRight) pts++;
+      userHistory.push({ q: item.q, chosen: txt, correct: item.o[item.a], ok: isRight });
+      idx++;
+      showQ();
+    };
+    box.appendChild(b);
+  });
+  startTimer();
+}
+
+function showResult() {
+  document.getElementById('quizBox').classList.add('hidden');
+  document.getElementById('resultBox').classList.remove('hidden');
+  const percent = Math.round((pts / currentList.length) * 100);
+  document.getElementById('finalScore').innerText = "आपका स्कोर: " + pts + " / " + currentList.length + " (" + percent + "%)";
+  const rev = document.getElementById('reviewList');
+  rev.innerHTML = "<div style='font-weight:bold; margin-bottom:5px;'>सभी सवालों का विश्लेषण:</div>";
+  userHistory.forEach((h, i) => {
+    rev.innerHTML += '<div class="review-item" style="border-left-color:' + (h.ok ? '#2ecc71' : '#e74c3c') + '"><b>Q' + (i+1) + '. ' + h.q + '</b><br>आपका उत्तर: <span style="color:' + (h.ok ? '#2ecc71' : '#ff6b6b') + '">' + h.chosen + '</span><br>सही उत्तर: <span style="color:#2ecc71">' + h.correct + '</span></div>';
+  });
+}
+
+function backToSubjects() {
+  document.getElementById('resultBox').classList.add('hidden');
+  document.getElementById('subjectBox').classList.remove('hidden');
+}
+</script>
+</body>
+</html>

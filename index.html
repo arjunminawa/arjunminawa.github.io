@@ -4,19 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PiQuizBuddy - SSC & Railway Quiz</title>
-    <script src="https://minepi.com"></script>
-     (function() {
-            var s = document.createElement('script');
-            s.src = ['https:/', 'https://minepi.com', 'pi-sdk.js'].join('/');
-            s.onload = function() {
-                if (window.Pi) {
-                    window.Pi.init({ version: "2.0", sandbox: false });
-                }
-            };
-            document.head.appendChild(s);
-        })();
-    <script src="https://minepi.com"></script>
-   <script src="questions.js"></script>
+    <script src="questions.js"></script>
     <style>
         body { font-family: Arial, sans-serif; background: #1e1035; color: white; text-align: center; padding: 15px; margin: 0; }
         .card { background: #2d194d; border-radius: 15px; padding: 20px; max-width: 420px; margin: 15px auto; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
@@ -24,7 +12,6 @@
         .sub { color: #ccc; font-size: 13px; margin-bottom: 15px; }
         .btn { background: #f6b93b; color: #1e1035; border: none; padding: 13px 18px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; margin: 7px 0; }
         .btn-opt { background: #432870; color: white; text-align: left; font-weight: normal; border: 1px solid #5a3796; }
-        .btn-opt:hover { background: #5a3796; }
         .lang-btn { background: transparent; border: 1px solid #f6b93b; color: #f6b93b; padding: 6px 14px; border-radius: 20px; cursor: pointer; margin-bottom: 15px; font-size: 13px; }
         .top-bar { display: flex; justify-content: space-between; align-items: center; background: #1e1035; padding: 8px 12px; border-radius: 8px; margin-bottom: 15px; font-size: 14px; font-weight: bold; }
         .timer { color: #ff6b6b; }
@@ -57,13 +44,22 @@
     </div>
 
     <script>
-        let lang = 'hi';
-        let currentQ = 0;
-        let score = 0;
-        let username = "Pioneer";
-        let timerInterval;
-        let timeLeft = 15;
-        let quizQuestions = [];
+        var sdkScript = document.createElement('script');
+        sdkScript.src = "https:" + "//" + "https://minepi.com";
+        sdkScript.onload = function() {
+            if (window.Pi) {
+                window.Pi.init({ version: "2.0", sandbox: false });
+            }
+        };
+        document.body.appendChild(sdkScript);
+
+        var lang = 'hi';
+        var currentQ = 0;
+        var score = 0;
+        var username = "Pioneer";
+        var timerInterval;
+        var timeLeft = 15;
+        var quizQuestions = new Array();
 
         function toggleLang() {
             lang = (lang === 'hi') ? 'en' : 'hi';
@@ -77,7 +73,7 @@
 
         async function loginWithPi() {
             if (!window.Pi) {
-                alert("Pi SDK लोड हो रहा है, कृपया 2 सेकंड बाद दोबारा दबाएं।");
+                alert("कृपया 2 सेकंड रुकें और दोबारा बटन दबाएं।");
                 return;
             }
             try {
@@ -86,18 +82,18 @@
                 username = auth.user.username;
                 startQuiz();
             } catch (err) {
-                alert("Login Error: " + err.message);
+                alert("Error: " + err.message);
             }
         }
 
-        function onIncompletePaymentFound(payment) { console.log(payment); }
+        function onIncompletePaymentFound(payment) {}
 
         function startQuiz() {
-            if (typeof allQuestions === 'undefined' || !allQuestions.length) {
-                alert("Questions loading... कृपया 1 बार पेज Reload करें।");
+            if (typeof allQuestions === 'undefined' || allQuestions.length === 0) {
+                alert("सवाल लोड हो रहे हैं, कृपया 1 बार पेज Reload करें।");
                 return;
             }
-            quizQuestions = [...allQuestions].sort(() => Math.random() - 0.5).slice(0, 25);
+            quizQuestions = allQuestions.slice().sort(function() { return Math.random() - 0.5; }).slice(0, 25);
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('quizScreen').classList.remove('hidden');
             currentQ = 0;
@@ -108,10 +104,10 @@
         function startTimer() {
             clearInterval(timerInterval);
             timeLeft = 15;
-            document.getElementById('timerDisplay').innerText = `⏱ ${timeLeft}s`;
-            timerInterval = setInterval(() => {
+            document.getElementById('timerDisplay').innerText = "⏱ " + timeLeft + "s";
+            timerInterval = setInterval(function() {
                 timeLeft--;
-                document.getElementById('timerDisplay').innerText = `⏱ ${timeLeft}s`;
+                document.getElementById('timerDisplay').innerText = "⏱ " + timeLeft + "s";
                 if (timeLeft <= 0) {
                     clearInterval(timerInterval);
                     currentQ++;
@@ -127,12 +123,12 @@
                 document.getElementById('qCounter').innerText = "Done";
                 document.getElementById('timerDisplay').innerText = "";
                 document.getElementById('questionText').style.textAlign = "center";
-                document.getElementById('questionText').innerText = (lang === 'hi') ? `🎉 क्विज़ पूरा हुआ!\nआपका स्कोर: ${score} / ${quizQuestions.length}` : `🎉 Quiz Completed!\nYour Score: ${score} / ${quizQuestions.length}`;
-                document.getElementById('optionsBox').innerHTML = `<button class="btn" onclick="startQuiz()">${lang === 'hi' ? 'नए 25 सवाल खेलें (Play Again)' : 'Play 25 New Questions'}</button>`;
+                document.getElementById('questionText').innerText = (lang === 'hi') ? "🎉 क्विज़ पूरा हुआ! आपका स्कोर: " + score + " / " + quizQuestions.length : "🎉 Quiz Completed! Your Score: " + score + " / " + quizQuestions.length;
+                document.getElementById('optionsBox').innerHTML = '<button class="btn" onclick="startQuiz()">' + (lang === 'hi' ? 'नए 25 सवाल खेलें' : 'Play 25 New Questions') + '</button>';
                 return;
             }
             document.getElementById('questionText').style.textAlign = "left";
-            document.getElementById('qCounter').innerText = `${currentQ + 1} / ${quizQuestions.length}`;
+            document.getElementById('qCounter').innerText = (currentQ + 1) + " / " + quizQuestions.length;
             document.getElementById('scoreDisplay').innerText = (lang === 'hi' ? "स्कोर: " : "Score: ") + score;
             renderQuestionText();
             startTimer();
@@ -140,15 +136,15 @@
 
         function renderQuestionText() {
             if (currentQ >= quizQuestions.length) return;
-            const qData = quizQuestions[currentQ][lang];
-            document.getElementById('questionText').innerText = `Q${currentQ + 1}. ${qData.q}`;
-            const box = document.getElementById('optionsBox');
+            var qData = quizQuestions[currentQ][lang];
+            document.getElementById('questionText').innerText = "Q" + (currentQ + 1) + ". " + qData.q;
+            var box = document.getElementById('optionsBox');
             box.innerHTML = "";
-            qData.opts.forEach((opt, index) => {
-                const btn = document.createElement('button');
+            qData.opts.forEach(function(opt, index) {
+                var btn = document.createElement('button');
                 btn.className = "btn btn-opt";
                 btn.innerText = opt;
-                btn.onclick = () => checkAnswer(index);
+                btn.onclick = function() { checkAnswer(index); };
                 box.appendChild(btn);
             });
         }

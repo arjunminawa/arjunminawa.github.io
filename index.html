@@ -1,3 +1,133 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PiQuizBuddy Pro</title>
+<script>
+  var s = document.createElement('script');
+  s.src = 'https://sdk.' + 'https://minepi.com';
+  document.head.appendChild(s);
+</script>
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { background: #f0f2f5; color: #1a1a2e; margin: 0; padding: 0; }
+  .header { background: #1e1035; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .header h2 { margin: 0; font-size: 19px; color: #f6b93b; }
+  .badge { background: #3b2263; padding: 5px 10px; border-radius: 20px; font-size: 12px; color: #f6b93b; font-weight: bold; }
+  .container { max-width: 480px; margin: 0 auto; padding: 14px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .btn { background: #1e1035; color: #f6b93b; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; margin-top: 8px; }
+  .btn-gold { background: #f6b93b; color: #1e1035; }
+  .btn-outline { background: #fff; color: #1e1035; border: 1.5px solid #1e1035; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tab { flex: 1; background: #fff; border: 1px solid #ddd; padding: 10px 6px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; text-align: center; }
+  .tab.active { background: #1e1035; color: #f6b93b; }
+  .item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding: 12px 0; }
+  .item:last-child { border-bottom: none; }
+  .start-btn { background: #2ecc71; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .exam-top { background: #1e1035; color: #fff; padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 13px; font-weight: bold; }
+  .opt-btn { display: block; width: 100%; text-align: left; background: #f8f9fa; border: 1.5px solid #dce1e7; padding: 12px; border-radius: 8px; margin: 8px 0; font-size: 14px; cursor: pointer; }
+  .opt-btn.selected { background: #e3f2fd; border-color: #1976d2; font-weight: bold; }
+  .palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; }
+  .p-num { width: 32px; height: 32px; border-radius: 6px; border: 1px solid #ccc; background: #fff; font-weight: bold; cursor: pointer; }
+  .p-num.ans { background: #2ecc71; color: #fff; }
+  .p-num.rev { background: #9b59b6; color: #fff; }
+  .sol-box { background: #f1f8e9; border-left: 4px solid #4caf50; padding: 10px; margin-top: 6px; border-radius: 6px; font-size: 13px; color: #1b5e20; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h2>PiQuizBuddy PRO</h2>
+  <div class="badge" id="userBadge">Pioneer</div>
+</div>
+
+<div class="container">
+  <div id="loginView" class="card" style="text-align:center; margin-top:20px;">
+    <h2 style="color:#1e1035;">Careerwill & Testbook स्टाइल टेस्ट</h2>
+    <p style="color:#555; font-size:14px;">SSC, Railway मॉक टेस्ट, PYQ पेपर, नेगेटिव मार्किंग (-0.25), सॉल्यूशन और PDF नोट्स!</p>
+    <button class="btn btn-gold" onclick="loginPi()">Pi अकाउंट से लॉगिन करें</button>
+    <button class="btn btn-outline" onclick="enterGuest()">डेमो देखें (Guest Mode)</button>
+  </div>
+
+  <div id="homeView" class="hidden">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('tests', this)">📝 मॉक टेस्ट</div>
+      <div class="tab" onclick="switchTab('pyq', this)">📜 PYQ पेपर</div>
+      <div class="tab" onclick="switchTab('pdfs', this)">📄 PDF नोट्स</div>
+    </div>
+
+    <div id="tab-tests" class="card">
+      <h3 style="margin-top:0; font-size:16px;">🔥 लाइव मॉक टेस्ट (+2 / -0.25 अंक)</h3>
+      <div class="item">
+        <div><b>SSC CGL / CHSL Full Mix</b><br><small style="color:#666;">GK, Science, Maths, Reasoning, English</small></div>
+        <button class="start-btn" onclick="startExam('SSC_MIX')">Start</button>
+      </div>
+      <div class="item">
+        <div><b>RRB NTPC & Group D Special</b><br><small style="color:#666;">General Science & Railway GK</small></div>
+        <button class="start-btn" onclick="startExam('RAILWAY')">Start</button>
+      </div>
+      <div class="item">
+        <div><b>Maths & Reasoning Booster</b><br><small style="color:#666;">Speed Practice Test</small></div>
+        <button class="start-btn" onclick="startExam('MATH_RES')">Start</button>
+      </div>
+    </div>
+
+    <div id="tab-pyq" class="card hidden">
+      <h3 style="margin-top:0; font-size:16px;">📜 पिछले वर्षों के पेपर (PYQ)</h3>
+      <div class="item">
+        <div><b>SSC CGL 2024 Shift-1 PYQ</b><br><small style="color:#666;">विस्तृत सॉल्यूशन सहित</small></div>
+        <button class="start-btn" onclick="startExam('PYQ_SSC')">Solve</button>
+      </div>
+      <div class="item">
+        <div><b>Railway Science PYQ Set</b><br><small style="color:#666;">Physics, Chemistry, Biology</small></div>
+        <button class="start-btn" onclick="startExam('PYQ_SCI')">Solve</button>
+      </div>
+    </div>
+
+    <div id="tab-pdfs" class="card hidden">
+      <h3 style="margin-top:0; font-size:16px;">📄 स्टडी नोट्स और PDF</h3>
+      <div class="item">
+        <div><b>📘 भारतीय संविधान महत्वपूर्ण अनुच्छेद</b></div>
+        <button class="start-btn" style="background:#1e1035;" onclick="openNotes('polity')">पढ़ें</button>
+      </div>
+      <div class="item">
+        <div><b>📗 सामान्य विज्ञान सूत्र व विटामिन</b></div>
+        <button class="start-btn" style="background:#1e1035;" onclick="openNotes('science')">पढ़ें</button>
+      </div>
+      <div id="pdfViewer" class="hidden" style="margin-top:12px; background:#fffde7; padding:12px; border-radius:8px; border:1px solid #fbc02d; text-align:left; font-size:13px;"></div>
+    </div>
+  </div>
+
+  <div id="examView" class="hidden">
+    <div class="exam-top">
+      <span id="examTitle" style="color:#f6b93b;">Mock Test</span>
+      <span id="examTimer" style="color:#ff7675;">⏱ 05:00</span>
+      <span>+2.0 | -0.25</span>
+    </div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:#666; margin-bottom:8px;">
+        <span id="qNumber">प्रश्न 1</span>
+        <span id="qSubject" style="font-weight:bold; color:#1e1035;">GK</span>
+      </div>
+      <div id="qText" style="font-weight:bold; font-size:16px; margin-bottom:12px;"></div>
+      <div id="optionsContainer"></div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-outline" style="margin:0;" onclick="prevQ()">⬅ पिछला</button>
+        <button class="btn" style="margin:0; background:#9b59b6; color:#fff;" onclick="markReview()">Review</button>
+        <button class="btn btn-gold" style="margin:0;" onclick="nextQ()">अगला ➡</button>
+      </div>
+      <div class="palette" id="questionPalette"></div>
+      <button class="btn" style="background:#e74c3c; color:#fff; margin-top:14px;" onclick="submitExam()">टेस्ट सबमिट करें (Submit)</button>
+    </div>
+  </div>
+
+  <div id="resultView" class="hidden">
+    <div class="card" style="text-align:center;">
+      <h2 style="color:#1e1035; margin-bottom:4px;">📊 परीक्षा परिणाम</h2>
+      <p id="resUser" style="color:#666; font-size:13px;"></p>
       <div style="display:flex; justify-content:space-around; background:#f8f9fa; padding:12px; border-radius:8px; margin:12px 0;">
         <div><small>कुल अंक</small><br><b id="totalMarks" style="font-size:18px; color:#1e1035;">0</b></div>
         <div><small>सही / गलत</small><br><b id="rightWrong" style="font-size:18px; color:#2ecc71;">0 / 0</b></div>
@@ -17,274 +147,7 @@
 const DB = [
   { cat: ["SSC_MIX", "PYQ_SSC"], sub: "Polity", q: "अनुच्छेद 123 के तहत राष्ट्रपति को कौन सी शक्ति प्राप्त है?", o: ["क्षमादान", "अध्यादेश जारी करना", "आपातकाल", "संसद भंग करना"], a: 1, exp: "अनुच्छेद 123 के तहत राष्ट्रपति संसद के विश्रांतिकाल में अध्यादेश जारी कर सकता है।" },
   { cat: ["SSC_MIX", "RAILWAY"], sub: "History", q: "1907 के सूरत अधिवेशन में कांग्रेस के अध्यक्ष कौन थे?", o: ["दादाभाई नौरोजी", "रासबिहारी घोष", "गोखले", "तिलक"], a: 1, exp: "1907 के सूरत अधिवेशन की अध्यक्षता रासबिहारी घोष ने की थी।" },
-  { cat: ["SSC_MIX", "RAILWAY", "PYQ_SCI"], sub: "Physics", q: "ऑप्टिकल फाइबर किस सिद्धांत पर काम करता है?", o: ["अपवर्तन", "पूर्ण आंतरिक परावर्तन", "प्रकीर्णन", "विवर्तन"], a: 1, exp: "ऑप्टिकल फाइबर पूर्ण आंतरिक परावर्तन (Total Internal Reflection) पर काम करता है।" },
+  { cat: ["SSC_MIX", "RAILWAY", "PYQ_SCI"], sub: "Physics", q: "ऑप्टिकल फाइबर किस सिद्धांत पर काम करता है?", o: ["अपवर्तन", "पूर्ण आंतरिक परावर्तन", "प्रकीर्णन", "विवर्तन"], a: 1, exp: "ऑप्टिकल फाइबर पूर्ण आंतरिक परावर्तन पर काम करता है।" },
   { cat: ["SSC_MIX", "RAILWAY", "PYQ_SCI"], sub: "Biology", q: "रक्त का थक्का जमने में कौन सा विटामिन सहायक है?", o: ["विटामिन A", "विटामिन B", "विटामिन D", "विटामिन K"], a: 3, exp: "विटामिन K रक्त का थक्का जमाने वाले प्रोटीन बनाने में मदद करता है।" },
   { cat: ["SSC_MIX", "PYQ_SSC", "PYQ_SCI"], sub: "Chemistry", q: "किस तत्व की विद्युत ऋणात्मकता सबसे अधिक होती है?", o: ["क्लोरीन", "ऑक्सीजन", "फ्लोरीन", "नाइट्रोजन"], a: 2, exp: "फ्लोरीन (F) की विद्युत ऋणात्मकता सबसे अधिक (3.98) होती है।" },
   { cat: ["SSC_MIX", "MATH_RES", "PYQ_SSC"], sub: "Maths", q: "यदि किसी वस्तु को ₹600 में बेचने पर 20% लाभ होता है, तो क्रय मूल्य क्या है?", o: ["₹480", "₹500", "₹520", "₹450"], a: 1, exp: "120% = 600, इसलिए 100% = (600/120) × 100 = ₹500।" },
-  { cat: ["SSC_MIX", "MATH_RES"], sub: "Reasoning", q: "श्रृंखला पूरी करें: 2, 6, 12, 20, 30, ?", o: ["40", "42", "44", "38"], a: 1, exp: "अंतर +4, +6, +8, +10, +12 है। अतः 30 + 12 = 42।" },
-  { cat: ["SSC_MIX", "PYQ_SSC"], sub: "English", q: "Synonym of 'ABUNDANT':", o: ["Scarce", "Plentiful", "Rare", "Tiny"], a: 1, exp: "'Abundant' का अर्थ प्रचुर होता है, जिसका सही Synonym 'Plentiful' है।" },
-  { cat: ["RAILWAY", "PYQ_SCI"], sub: "Physics", q: "रॉकेट किस सिद्धांत पर कार्य करता है?", o: ["ऊर्जा संरक्षण", "द्रव्यमान संरक्षण", "रेखीय संवेग संरक्षण", "आवेग"], a: 2, exp: "रॉकेट रेखीय संवेग संरक्षण के सिद्धांत पर कार्य करता है।" },
-  { cat: ["MATH_RES"], sub: "Maths", q: "12, 15 और 20 का LCM क्या होगा?", o: ["40", "60", "80", "120"], a: 1, exp: "12, 15 और 20 का लघुत्तम समापवर्त्य 60 है।" }
-];
-
-let username = "Pioneer", examQs = [], answers = {}, reviews = {}, curIdx = 0, timerObj, secLeft = 300;
-
-window.onload = () => { if (window.Pi) window.Pi.init({ version: "2.0", sandbox: false }); };
-
-async function loginPi() {
-  if (!window.Pi) return alert("कृपया Pi Browser में खोलें या Guest बटन दबाएं।");
-  try {
-    const auth = await window.Pi.authenticate(['username'], () => {});
-    username = "@" + auth.user.username;
-    enterApp();
-  } catch (e) { alert("Login Error: " + e.message); }
-}
-
-function enterGuest() { username = "Guest Pioneer"; enterApp(); }
-
-function enterApp() {
-  document.getElementById('userBadge').innerText = username;
-  document.getElementById('loginView').classList.add('hidden');
-  document.getElementById('homeView').classList.remove('hidden');
-}
-
-function switchTab(tab, el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  ['tests', 'pyq', 'pdfs'].forEach(id => document.getElementById('tab-' + id).classList.add('hidden'));
-  document.getElementById('tab-' + tab).classList.remove('hidden');
-}
-
-function openNotes(topic) {
-  const v = document.getElementById('pdfViewer');
-  v.classList.remove('hidden');
-  v.innerHTML = (topic === 'polity')
-    ? "<b>📘 संविधान नोट्स:</b><br>• अनुच्छेद 14: समानता का अधिकार<br>• अनुच्छेद 17: अस्पृश्यता का अंत<br>• अनुच्छेद 123: राष्ट्रपति अध्यादेश<br><button class='btn btn-gold' onclick='window.print()'>📥 PDF सेव करें</button>"
-    : "<b>📗 विज्ञान नोट्स:</b><br>• विद्युत धारा: एम्पीयर | लेंस क्षमता: डायोप्टर<br>• विटामिन K: रक्त का थक्का<br>• शुष्क बर्फ: ठोस CO2<br><button class='btn btn-gold' onclick='window.print()'>📥 PDF सेव करें</button>";
-}
-
-function startExam(type) {
-  examQs = DB.filter(q => q.cat.includes(type));
-  answers = {}; reviews = {}; curIdx = 0; secLeft = examQs.length * 45;
-  document.getElementById('examTitle').innerText = type;
-  document.getElementById('homeView').classList.add('hidden');
-  document.getElementById('resultView').classList.add('hidden');
-  document.getElementById('examView').classList.remove('hidden');
-  renderQ();
-  clearInterval(timerObj);
-  timerObj = setInterval(() => {
-    secLeft--;
-    let m = Math.floor(secLeft / 60), s = secLeft % 60;
-    document.getElementById('examTimer').innerText = "⏱ " + m + ":" + (s < 10 ? "0" : "") + s;
-    if (secLeft <= 0) submitExam();
-  }, 1000);
-}
-
-function renderQ() {
-  const q = examQs[curIdx];
-  document.getElementById('qNumber').innerText = "प्रश्न " + (curIdx + 1) + " / " + examQs.length;
-  document.getElementById('qSubject').innerText = q.sub;
-  document.getElementById('qText').innerText = "Q" + (curIdx + 1) + ". " + q.q;
-  const box = document.getElementById('optionsContainer');
-  box.innerHTML = "";
-  q.o.forEach((opt, i) => {
-    const b = document.createElement('button');
-    b.className = 'opt-btn' + (answers[curIdx] === i ? ' selected' : '');
-    b.innerText = ['A', 'B', 'C', 'D'][i] + ". " + opt;
-    b.onclick = () => { answers[curIdx] = i; renderQ(); };
-    box.appendChild(b);
-  });
-  renderPalette();
-}
-
-function renderPalette() {
-  const p = document.getElementById('questionPalette');
-  p.innerHTML = "";
-  examQs.forEach((_, i) => {
-    const b = document.createElement('button');
-    b.className = 'p-num' + (reviews[i] ? ' rev' : (answers[i] !== undefined ? ' ans' : ''));
-    b.innerText = i + 1;
-    b.onclick = () => { curIdx = i; renderQ(); };
-    p.appendChild(b);
-  });
-}
-
-function nextQ() { if (curIdx < examQs.length - 1) { curIdx++; renderQ(); } }
-function prevQ() { if (curIdx > 0) { curIdx--; renderQ(); } }
-function markReview() { reviews[curIdx] = !reviews[curIdx]; renderPalette(); }
-
-function submitExam() {
-  clearInterval(timerObj);
-  let right = 0, wrong = 0;
-  const solBox = document.getElementById('solutionsContainer');
-  solBox.innerHTML = "";
-  examQs.forEach((q, i) => {
-    const uAns = answers[i];
-    let status = "छोड़ा गया", color = "#7f8c8d";
-    if (uAns !== undefined) {
-      if (uAns === q.a) { right++; status = "सही (+2)"; color = "#2ecc71"; }
-      else { wrong++; status = "गलत (-0.25)"; color = "#e74c3c"; }
-    }
-    solBox.innerHTML += '<div style="border-bottom:1px solid #eee; padding:10px 0; text-align:left; font-size:14px;"><b>Q' + (i + 1) + '. ' + q.q + '</b><br><span style="color:' + color + '; font-weight:bold; font-size:12px;">' + status + '</span> | सही उत्तर: <b>' + q.o[q.a] + '</b><div class="sol-box">💡 <b>हल:</b> ' + q.exp + '</div></div>';
-  });
-  const score = (right * 2) - (wrong * 0.25);
-  document.getElementById('resUser').innerText = "छात्र: " + username;
-  document.getElementById('totalMarks').innerText = score + " / " + (examQs.length * 2);
-  document.getElementById('rightWrong').innerText = right + " सही / " + wrong + " गलत";
-  document.getElementById('userRank').innerText = "#" + Math.max(1, 15 - right * 2);
-  document.getElementById('examView').classList.add('hidden');
-  document.getElementById('resultView').classList.remove('hidden');
-}
-
-function goHome() {
-  document.getElementById('resultView').classList.add('hidden');
-  document.getElementById('homeView').classList.remove('hidden');
-}
-</script>
-</body>
-</html>
-      <div style="display:flex; justify-content:space-around; background:#f8f9fa; padding:12px; border-radius:8px; margin:12px 0;">
-        <div><small>कुल अंक</small><br><b id="totalMarks" style="font-size:18px; color:#1e1035;">0</b></div>
-        <div><small>सही / गलत</small><br><b id="rightWrong" style="font-size:18px; color:#2ecc71;">0 / 0</b></div>
-        <div><small>रैंक</small><br><b id="userRank" style="font-size:18px; color:#e67e22;">#1</b></div>
-      </div>
-      <button class="btn btn-gold" onclick="window.print()">📥 रिज़ल्ट PDF सेव करें</button>
-      <button class="btn btn-outline" onclick="goHome()">🏠 होम पर जाएं</button>
-    </div>
-    <div class="card">
-      <h3 style="margin-top:0; font-size:16px;">💡 विस्तृत सॉल्यूशन</h3>
-      <div id="solutionsContainer"></div>
-    </div>
-  </div>
-</div>
-
-<script>
-const DB = [
-  { cat: ["SSC_MIX", "PYQ_SSC"], sub: "Polity", q: "अनुच्छेद 123 के तहत राष्ट्रपति को कौन सी शक्ति प्राप्त है?", o: ["क्षमादान", "अध्यादेश जारी करना", "आपातकाल", "संसद भंग करना"], a: 1, exp: "अनुच्छेद 123 के तहत राष्ट्रपति संसद के विश्रांतिकाल में अध्यादेश जारी कर सकता है।" },
-  { cat: ["SSC_MIX", "RAILWAY"], sub: "History", q: "1907 के सूरत अधिवेशन में कांग्रेस के अध्यक्ष कौन थे?", o: ["दादाभाई नौरोजी", "रासबिहारी घोष", "गोखले", "तिलक"], a: 1, exp: "1907 के सूरत अधिवेशन की अध्यक्षता रासबिहारी घोष ने की थी।" },
-  { cat: ["SSC_MIX", "RAILWAY", "PYQ_SCI"], sub: "Physics", q: "ऑप्टिकल फाइबर किस सिद्धांत पर काम करता है?", o: ["अपवर्तन", "पूर्ण आंतरिक परावर्तन", "प्रकीर्णन", "विवर्तन"], a: 1, exp: "ऑप्टिकल फाइबर पूर्ण आंतरिक परावर्तन (Total Internal Reflection) पर काम करता है।" },
-  { cat: ["SSC_MIX", "RAILWAY", "PYQ_SCI"], sub: "Biology", q: "रक्त का थक्का जमने में कौन सा विटामिन सहायक है?", o: ["विटामिन A", "विटामिन B", "विटामिन D", "विटामिन K"], a: 3, exp: "विटामिन K रक्त का थक्का जमाने वाले प्रोटीन बनाने में मदद करता है।" },
-  { cat: ["SSC_MIX", "PYQ_SSC", "PYQ_SCI"], sub: "Chemistry", q: "किस तत्व की विद्युत ऋणात्मकता सबसे अधिक होती है?", o: ["क्लोरीन", "ऑक्सीजन", "फ्लोरीन", "नाइट्रोजन"], a: 2, exp: "फ्लोरीन (F) की विद्युत ऋणात्मकता सबसे अधिक (3.98) होती है।" },
-  { cat: ["SSC_MIX", "MATH_RES", "PYQ_SSC"], sub: "Maths", q: "यदि किसी वस्तु को ₹600 में बेचने पर 20% लाभ होता है, तो क्रय मूल्य क्या है?", o: ["₹480", "₹500", "₹520", "₹450"], a: 1, exp: "120% = 600, इसलिए 100% = (600/120) × 100 = ₹500।" },
-  { cat: ["SSC_MIX", "MATH_RES"], sub: "Reasoning", q: "श्रृंखला पूरी करें: 2, 6, 12, 20, 30, ?", o: ["40", "42", "44", "38"], a: 1, exp: "अंतर +4, +6, +8, +10, +12 है। अतः 30 + 12 = 42।" },
-  { cat: ["SSC_MIX", "PYQ_SSC"], sub: "English", q: "Synonym of 'ABUNDANT':", o: ["Scarce", "Plentiful", "Rare", "Tiny"], a: 1, exp: "'Abundant' का अर्थ प्रचुर होता है, जिसका सही Synonym 'Plentiful' है।" },
-  { cat: ["RAILWAY", "PYQ_SCI"], sub: "Physics", q: "रॉकेट किस सिद्धांत पर कार्य करता है?", o: ["ऊर्जा संरक्षण", "द्रव्यमान संरक्षण", "रेखीय संवेग संरक्षण", "आवेग"], a: 2, exp: "रॉकेट रेखीय संवेग संरक्षण के सिद्धांत पर कार्य करता है।" },
-  { cat: ["MATH_RES"], sub: "Maths", q: "12, 15 और 20 का LCM क्या होगा?", o: ["40", "60", "80", "120"], a: 1, exp: "12, 15 और 20 का लघुत्तम समापवर्त्य 60 है।" }
-];
-
-let username = "Pioneer", examQs = [], answers = {}, reviews = {}, curIdx = 0, timerObj, secLeft = 300;
-
-window.onload = () => { if (window.Pi) window.Pi.init({ version: "2.0", sandbox: false }); };
-
-async function loginPi() {
-  if (!window.Pi) return alert("कृपया Pi Browser में खोलें या Guest बटन दबाएं।");
-  try {
-    const auth = await window.Pi.authenticate(['username'], () => {});
-    username = "@" + auth.user.username;
-    enterApp();
-  } catch (e) { alert("Login Error: " + e.message); }
-}
-
-function enterGuest() { username = "Guest Pioneer"; enterApp(); }
-
-function enterApp() {
-  document.getElementById('userBadge').innerText = username;
-  document.getElementById('loginView').classList.add('hidden');
-  document.getElementById('homeView').classList.remove('hidden');
-}
-
-function switchTab(tab, el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  ['tests', 'pyq', 'pdfs'].forEach(id => document.getElementById('tab-' + id).classList.add('hidden'));
-  document.getElementById('tab-' + tab).classList.remove('hidden');
-}
-
-function openNotes(topic) {
-  const v = document.getElementById('pdfViewer');
-  v.classList.remove('hidden');
-  v.innerHTML = (topic === 'polity')
-    ? "<b>📘 संविधान नोट्स:</b><br>• अनुच्छेद 14: समानता का अधिकार<br>• अनुच्छेद 17: अस्पृश्यता का अंत<br>• अनुच्छेद 123: राष्ट्रपति अध्यादेश<br><button class='btn btn-gold' onclick='window.print()'>📥 PDF सेव करें</button>"
-    : "<b>📗 विज्ञान नोट्स:</b><br>• विद्युत धारा: एम्पीयर | लेंस क्षमता: डायोप्टर<br>• विटामिन K: रक्त का थक्का<br>• शुष्क बर्फ: ठोस CO2<br><button class='btn btn-gold' onclick='window.print()'>📥 PDF सेव करें</button>";
-}
-
-function startExam(type) {
-  examQs = DB.filter(q => q.cat.includes(type));
-  answers = {}; reviews = {}; curIdx = 0; secLeft = examQs.length * 45;
-  document.getElementById('examTitle').innerText = type;
-  document.getElementById('homeView').classList.add('hidden');
-  document.getElementById('resultView').classList.add('hidden');
-  document.getElementById('examView').classList.remove('hidden');
-  renderQ();
-  clearInterval(timerObj);
-  timerObj = setInterval(() => {
-    secLeft--;
-    let m = Math.floor(secLeft / 60), s = secLeft % 60;
-    document.getElementById('examTimer').innerText = "⏱ " + m + ":" + (s < 10 ? "0" : "") + s;
-    if (secLeft <= 0) submitExam();
-  }, 1000);
-}
-
-function renderQ() {
-  const q = examQs[curIdx];
-  document.getElementById('qNumber').innerText = "प्रश्न " + (curIdx + 1) + " / " + examQs.length;
-  document.getElementById('qSubject').innerText = q.sub;
-  document.getElementById('qText').innerText = "Q" + (curIdx + 1) + ". " + q.q;
-  const box = document.getElementById('optionsContainer');
-  box.innerHTML = "";
-  q.o.forEach((opt, i) => {
-    const b = document.createElement('button');
-    b.className = 'opt-btn' + (answers[curIdx] === i ? ' selected' : '');
-    b.innerText = ['A', 'B', 'C', 'D'][i] + ". " + opt;
-    b.onclick = () => { answers[curIdx] = i; renderQ(); };
-    box.appendChild(b);
-  });
-  renderPalette();
-}
-
-function renderPalette() {
-  const p = document.getElementById('questionPalette');
-  p.innerHTML = "";
-  examQs.forEach((_, i) => {
-    const b = document.createElement('button');
-    b.className = 'p-num' + (reviews[i] ? ' rev' : (answers[i] !== undefined ? ' ans' : ''));
-    b.innerText = i + 1;
-    b.onclick = () => { curIdx = i; renderQ(); };
-    p.appendChild(b);
-  });
-}
-
-function nextQ() { if (curIdx < examQs.length - 1) { curIdx++; renderQ(); } }
-function prevQ() { if (curIdx > 0) { curIdx--; renderQ(); } }
-function markReview() { reviews[curIdx] = !reviews[curIdx]; renderPalette(); }
-
-function submitExam() {
-  clearInterval(timerObj);
-  let right = 0, wrong = 0;
-  const solBox = document.getElementById('solutionsContainer');
-  solBox.innerHTML = "";
-  examQs.forEach((q, i) => {
-    const uAns = answers[i];
-    let status = "छोड़ा गया", color = "#7f8c8d";
-    if (uAns !== undefined) {
-      if (uAns === q.a) { right++; status = "सही (+2)"; color = "#2ecc71"; }
-      else { wrong++; status = "गलत (-0.25)"; color = "#e74c3c"; }
-    }
-    solBox.innerHTML += '<div style="border-bottom:1px solid #eee; padding:10px 0; text-align:left; font-size:14px;"><b>Q' + (i + 1) + '. ' + q.q + '</b><br><span style="color:' + color + '; font-weight:bold; font-size:12px;">' + status + '</span> | सही उत्तर: <b>' + q.o[q.a] + '</b><div class="sol-box">💡 <b>हल:</b> ' + q.exp + '</div></div>';
-  });
-  const score = (right * 2) - (wrong * 0.25);
-  document.getElementById('resUser').innerText = "छात्र: " + username;
-  document.getElementById('totalMarks').innerText = score + " / " + (examQs.length * 2);
-  document.getElementById('rightWrong').innerText = right + " सही / " + wrong + " गलत";
-  document.getElementById('userRank').innerText = "#" + Math.max(1, 15 - right * 2);
-  document.getElementById('examView').classList.add('hidden');
-  document.getElementById('resultView').classList.remove('hidden');
-}
-
-function goHome() {
-  document.getElementById('resultView').classList.add('hidden');
-  document.getElementById('homeView').classList.remove('hidden');
-}
-</script>
-</body>
-</html>

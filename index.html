@@ -46,9 +46,6 @@
     </div>
 
     <script>
-        const Pi = window.Pi;
-        Pi.init({ version: "2.0", sandbox: true });
-
         let lang = 'hi';
         let currentQ = 0;
         let score = 0;
@@ -56,6 +53,10 @@
         let timerInterval;
         let timeLeft = 15;
         let quizQuestions = [];
+
+        if (window.Pi) {
+            window.Pi.init({ version: "2.0", sandbox: false });
+        }
 
         function toggleLang() {
             lang = (lang === 'hi') ? 'en' : 'hi';
@@ -68,8 +69,12 @@
         }
 
         async function loginWithPi() {
+            if (!window.Pi) {
+                alert("Pi SDK लोड नहीं हुआ। कृपया Pi Browser में पेज को Reload करें।");
+                return;
+            }
             try {
-                const auth = await Pi.authenticate(['username'], onIncompletePaymentFound);
+                const auth = await window.Pi.authenticate(['username'], onIncompletePaymentFound);
                 username = auth.user.username;
                 startQuiz();
             } catch (err) {
@@ -81,7 +86,7 @@
 
         function startQuiz() {
             if (typeof allQuestions === 'undefined' || !allQuestions.length) {
-                alert("Questions loading... Please refresh the page.");
+                alert("Questions loading... कृपया 1 बार पेज Reload करें।");
                 return;
             }
             quizQuestions = [...allQuestions].sort(() => Math.random() - 0.5).slice(0, 25);

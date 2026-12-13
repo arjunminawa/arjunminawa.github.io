@@ -3,62 +3,161 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PiQuizBuddy</title>
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<title>PiQuizBuddy - All Subjects</title>
+<script src="https://minepi.com"></script>
 <style>
-body { background:#1e1035; color:#fff; font-family:sans-serif; text-align:center; padding:20px; }
-.box { background:#2d194d; padding:20px; border-radius:12px; max-width:400px; margin:auto; }
-button { background:#f6b93b; color:#000; border:none; padding:12px; width:100%; border-radius:8px; font-weight:bold; font-size:16px; margin-top:10px; cursor:pointer; }
-.opt { background:#432870; color:#fff; text-align:left; font-weight:normal; }
+  body { background:#1e1035; color:#fff; font-family:Arial,sans-serif; text-align:center; padding:15px; margin:0; }
+  .box { background:#2d194d; padding:20px; border-radius:14px; max-width:440px; margin:15px auto; box-shadow:0 4px 15px rgba(0,0,0,0.4); }
+  h2 { color:#f6b93b; margin:0 0 5px 0; }
+  .sub { color:#ccc; font-size:12px; margin-bottom:15px; }
+  .btn { background:#f6b93b; color:#1e1035; border:none; padding:12px; width:100%; border-radius:8px; font-weight:bold; font-size:15px; margin-top:8px; cursor:pointer; }
+  .sub-btn { background:#3b2263; color:#fff; border:1px solid #f6b93b; text-align:left; padding:12px 15px; display:flex; justify-content:space-between; }
+  .opt { background:#432870; color:#fff; text-align:left; font-weight:normal; border:1px solid #5c3a96; }
+  .top-bar { display:flex; justify-content:space-between; background:#1e1035; padding:8px 12px; border-radius:8px; font-size:13px; font-weight:bold; margin-bottom:12px; }
+  .review-item { background:#1e1035; padding:10px; border-radius:8px; margin-top:8px; text-align:left; font-size:13px; border-left:4px solid #f6b93b; }
+  .hidden { display:none; }
 </style>
 </head>
 <body>
 <div class="box">
-  <h2 style="color:#f6b93b;">PiQuizBuddy</h2>
+  <h2>PiQuizBuddy</h2>
+  <div class="sub">SSC • Railway • All Subjects • Pi Network</div>
+
   <div id="loginBox">
-    <p>अपने Pi अकाउंट से लॉगिन करके क्विज़ शुरू करें:</p>
-    <button onclick="startPi()">Pi से लॉगिन करें</button>
+    <p style="line-height:1.5;">सभी विषयों (GK, Physics, Chemistry, Biology, Maths, Reasoning, English) की प्रैक्टिस के लिए लॉगिन करें:</p>
+    <button class="btn" onclick="startPi()">Pi से लॉगिन करें (Pi Sign-In)</button>
   </div>
-  <div id="quizBox" style="display:none;">
-    <p id="user" style="color:#f6b93b;"></p>
-    <h4 id="qText" style="text-align:left;"></h4>
+
+  <div id="subjectBox" class="hidden">
+    <p id="userGreeting" style="color:#f6b93b; font-weight:bold; margin-top:0;"></p>
+    <p style="font-size:14px; color:#ddd;">अपना विषय (Subject) चुनें:</p>
+    <button class="btn sub-btn" onclick="startSubject('ALL')"><span>📚 सभी विषय (All Mix Test)</span><span>▶</span></button>
+    <button class="btn sub-btn" onclick="startSubject('GK')"><span>🏛️ सामान्य ज्ञान (GK & GS)</span><span>▶</span></button>
+    <button class="btn sub-btn" onclick="startSubject('PHYSICS')"><span>⚡ भौतिक विज्ञान (Physics)</span><span>▶</span></button>
+    <button class="btn sub-btn" onclick="startSubject('CHEMISTRY')"><span>🧪 रसायन विज्ञान (Chemistry)</span><span>▶</span></button>
+    <button class="btn sub-btn" onclick="startSubject('BIOLOGY')"><span>🧬 जीव विज्ञान (Biology)</span><span>▶</span></button>
+    <button class="btn sub-btn" onclick="startSubject('MATH')"><span>➗ गणित (Mathematics)</span><span>▶</span></button>
+    <button class="btn sub-btn" onclick="startSubject('REASONING')"><span>🧠 रीजनिंग (Reasoning)</span><span>▶</span></button>
+    <button class="btn sub-btn" onclick="startSubject('ENGLISH')"><span>🔤 अंग्रेज़ी (English)</span><span>▶</span></button>
+  </div>
+
+  <div id="quizBox" class="hidden">
+    <div class="top-bar">
+      <span id="subTag" style="color:#f6b93b;"></span>
+      <span id="qCount">1/5</span>
+      <span id="timer" style="color:#ff6b6b;">⏱ 15s</span>
+      <span id="liveScore">Score: 0</span>
+    </div>
+    <h4 id="qText" style="text-align:left; line-height:1.4; margin:10px 0;"></h4>
     <div id="opts"></div>
   </div>
+
+  <div id="resultBox" class="hidden">
+    <h3 style="color:#f6b93b; margin-bottom:5px;">🎉 टेस्ट पूरा हुआ!</h3>
+    <p id="finalScore" style="font-size:18px; font-weight:bold;"></p>
+    <button class="btn" onclick="backToSubjects()">दूसरे विषय का टेस्ट दें</button>
+    <div id="reviewList" style="margin-top:15px; max-height:260px; overflow-y:auto;"></div>
+  </div>
 </div>
+
 <script>
-const data = [
-  { q: "संविधान का जनक किसे कहते हैं?", o: ["गांधी जी", "डॉ. अंबेडकर", "नेहरू जी"], a: 1 },
-  { q: "भारत की सबसे लंबी नदी कौन सी है?", o: ["यमुना", "गंगा", "गोदावरी"], a: 1 },
-  { q: "कोशिका का पावरहाउस क्या है?", o: ["राइबोसोम", "माइटोकॉन्ड्रिया", "केंद्रक"], a: 1 },
-  { q: "सूर्य के सबसे निकट ग्रह कौन सा है?", o: ["शुक्र", "बुध", "मंगल"], a: 1 },
-  { q: "विश्व पर्यावरण दिवस कब होता है?", o: ["5 जून", "8 मार्च", "22 अप्रैल"], a: 0 }
+const questionBank = [
+  // GK
+  { s: "GK", q: "भारतीय संविधान का जनक किसे कहा जाता है?", o: ["महात्मा गांधी", "डॉ. बी.आर. अंबेडकर", "जवाहरलाल नेहरू", "सरदार पटेल"], a: 1 },
+  { s: "GK", q: "भारतीय रेलवे का राष्ट्रीयकरण किस वर्ष हुआ था?", o: ["1947", "1950", "1951", "1955"], a: 2 },
+  { s: "GK", q: "मतदान की आयु 21 से 18 वर्ष किस संशोधन से की गई?", o: ["42वां", "44वां", "61वां", "73वां"], a: 2 },
+  { s: "GK", q: "भारत की सबसे लंबी नदी कौन सी है?", o: ["यमुना", "ब्रह्मपुत्र", "गंगा", "गोदावरी"], a: 2 },
+  { s: "GK", q: "काजीरंगा राष्ट्रीय उद्यान किस राज्य में है?", o: ["बंगाल", "असम", "ओडिशा", "बिहार"], a: 1 },
+
+  // PHYSICS
+  { s: "PHYSICS", q: "ऑप्टिकल फाइबर किस सिद्धांत पर काम करता है?", o: ["अपवर्तन", "पूर्ण आंतरिक परावर्तन", "प्रकीर्णन", "विवर्तन"], a: 1 },
+  { s: "PHYSICS", q: "विद्युत धारा की SI इकाई क्या है?", o: ["वोल्ट", "एम्पीयर", "ओम", "वाट"], a: 1 },
+  { s: "PHYSICS", q: "ध्वनि की गति सबसे अधिक किसमें होती है?", o: ["निर्वात", "हवा", "पानी", "इस्पात (ठोस)"], a: 3 },
+  { s: "PHYSICS", q: "लेंस की क्षमता का SI मात्रक क्या है?", o: ["मीटर", "डायोप्टर", "वाट", "लक्स"], a: 1 },
+  { s: "PHYSICS", q: "रॉकेट किस सिद्धांत पर कार्य करता है?", o: ["ऊर्जा संरक्षण", "द्रव्यमान संरक्षण", "रेखीय संवेग संरक्षण", "आवेग"], a: 2 },
+
+  // CHEMISTRY
+  { s: "CHEMISTRY", q: "किस तत्व की विद्युत ऋणात्मकता सबसे अधिक होती है?", o: ["क्लोरीन", "ऑक्सीजन", "फ्लोरीन", "नाइट्रोजन"], a: 2 },
+  { s: "CHEMISTRY", q: "शुष्क बर्फ (Dry Ice) किसे कहा जाता है?", o: ["ठोस जल", "ठोस कार्बन डाइऑक्साइड", "ठोस नाइट्रोजन", "ठोस ऑक्सीजन"], a: 1 },
+  { s: "CHEMISTRY", q: "पीतल किन दो धातुओं का मिश्रण है?", o: ["तांबा-टिन", "तांबा-जस्ता", "लोहा-कार्बन", "सीसा-टिन"], a: 1 },
+  { s: "CHEMISTRY", q: "भूपर्पटी में सर्वाधिक पाया जाने वाला धातु कौन सा है?", o: ["लोहा", "एल्युमीनियम", "कैल्शियम", "सोडियम"], a: 1 },
+  { s: "CHEMISTRY", q: "साधारण नमक का रासायनिक सूत्र क्या है?", o: ["KCl", "NaCl", "CaCO3", "H2SO4"], a: 1 },
+
+  // BIOLOGY
+  { s: "BIOLOGY", q: "कोशिका का पावरहाउस किसे कहते हैं?", o: ["राइबोसोम", "माइटोकॉन्ड्रिया", "केंद्रक", "लाइसोसोम"], a: 1 },
+  { s: "BIOLOGY", q: "रक्त का थक्का जमने में कौन सा विटामिन सहायक है?", o: ["विटामिन A", "विटामिन B", "विटामिन D", "विटामिन K"], a: 3 },
+  { s: "BIOLOGY", q: "इंसुलिन की कमी से कौन सा रोग होता है?", o: ["घेंघा", "मधुमेह (Diabetes)", "एनीमिया", "पीलिया"], a: 1 },
+  { s: "BIOLOGY", q: "शरीर के तापमान को कौन सा अंग नियंत्रित करता है?", o: ["सेरिबैलम", "मेडुला", "हाइपोथैलेमस", "थैलेमस"], a: 2 },
+  { s: "BIOLOGY", q: "विटामिन B12 का रासायनिक नाम क्या है?", o: ["थायमिन", "राइबोफ्लेविन", "साइनोकोबालामिन", "रेटिनॉल"], a: 2 },
+
+  // MATHS
+  { s: "MATH", q: "यदि किसी संख्या का 25%, 50 है, तो वह संख्या क्या होगी?", o: ["150", "200", "250", "100"], a: 1 },
+  { s: "MATH", q: "एक ट्रेन 60 किमी/घंटा की चाल से 2 घंटे में कितनी दूरी तय करेगी?", o: ["100 किमी", "120 किमी", "140 किमी", "180 किमी"], a: 1 },
+  { s: "MATH", q: "12, 15 और 20 का लघुत्तम समापवर्त्य (LCM) क्या होगा?", o: ["40", "60", "80", "120"], a: 1 },
+  { s: "MATH", q: "यदि क्रय मूल्य ₹500 और विक्रय मूल्य ₹600 है, तो लाभ प्रतिशत क्या है?", o: ["10%", "15%", "20%", "25%"], a: 2 },
+  { s: "MATH", q: "प्रथम 5 प्राकृतिक संख्याओं का औसत क्या होगा?", o: ["2", "3", "4", "5"], a: 1 },
+
+  // REASONING
+  { s: "REASONING", q: "श्रृंखला पूरी करें: 2, 6, 12, 20, 30, ?", o: ["40", "42", "44", "36"], a: 1 },
+  { s: "REASONING", q: "यदि CAT = 24 और DOG = 26, तो BAT = ?", o: ["21", "23", "25", "20"], a: 1 },
+  { s: "REASONING", q: "विषम शब्द चुनें: सेब, केला, आलू, आम", o: ["सेब", "केला", "आलू", "आम"], a: 2 },
+  { s: "REASONING", q: "A, B की बहन है। C, B की माँ है। D, C का पिता है। A का D से क्या संबंध है?", o: ["पुत्री", "नातिन / पोती", "बहन", "माँ"], a: 1 },
+  { s: "REASONING", q: "दिशा: राम उत्तर की ओर 5 किमी चलता है, फिर दाएं मुड़ता है। अब उसका मुख किस दिशा में है?", o: ["पश्चिम", "पूर्व", "दक्षिण", "उत्तर"], a: 1 },
+
+  // ENGLISH
+  { s: "ENGLISH", q: "Choose the correct Synonym of 'ABUNDANT':", o: ["Scarce", "Plentiful", "Rare", "Empty"], a: 1 },
+  { s: "ENGLISH", q: "Fill in the blank: He ___ going to school daily.", o: ["are", "is", "were", "have"], a: 1 },
+  { s: "ENGLISH", q: "Choose the Antonym of 'BRAVE':", o: ["Bold", "Coward", "Strong", "Fearless"], a: 1 },
+  { s: "ENGLISH", q: "Identify the correctly spelt word:", o: ["Recieve", "Receive", "Receve", "Recive"], a: 1 },
+  { s: "ENGLISH", q: "One word substitution: 'A person who loves books'", o: ["Bibliophile", "Optimist", "Pacifist", "Atheist"], a: 0 }
 ];
-let idx = 0, pts = 0;
-window.onload = () => { if(window.Pi) Pi.init({ version: "2.0", sandbox: false }); };
+
+let currentList = [], idx = 0, pts = 0, timer, timeLeft = 15, userHistory = [], userName = "Pioneer";
+
+window.onload = () => {
+  if (window.Pi) window.Pi.init({ version: "2.0", sandbox: false });
+};
+
 async function startPi() {
-  if(!window.Pi) return alert("कृपया Pi Browser में खोलें");
+  if (!window.Pi) return alert("कृपया Pi Browser में खोलें");
   try {
-    const auth = await Pi.authenticate(['username'], ()=>{});
-    document.getElementById('user').innerText = "स्वागत है, @" + auth.user.username;
-    document.getElementById('loginBox').style.display = 'none';
-    document.getElementById('quizBox').style.display = 'block';
-    showQ();
-  } catch(e) { alert("Error: " + e.message); }
-}
-function showQ() {
-  if(idx >= data.length) {
-    document.getElementById('qText').innerText = "स्कोर: " + pts + " / " + data.length;
-    document.getElementById('opts').innerHTML = '<button onclick="idx=0;pts=0;showQ();">फिर खेलें</button>';
-    return;
+    const auth = await window.Pi.authenticate(['username'], () => {});
+    userName = auth.user.username;
+    document.getElementById('userGreeting').innerText = "स्वागत है, @" + userName;
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('subjectBox').classList.remove('hidden');
+  } catch (e) {
+    alert("Error: " + e.message);
   }
-  document.getElementById('qText').innerText = (idx+1) + ". " + data[idx].q;
-  const box = document.getElementById('opts'); box.innerHTML = "";
-  data[idx].o.forEach((txt, i) => {
-    const b = document.createElement('button'); b.className = 'opt'; b.innerText = txt;
-    b.onclick = () => { if(i === data[idx].a) pts++; idx++; showQ(); };
-    box.appendChild(b);
-  });
 }
-</script>
-</body>
-</html>
+
+function startSubject(sub) {
+  let filtered = (sub === 'ALL') ? questionBank : questionBank.filter(item => item.s === sub);
+  currentList = filtered.slice().sort(() => Math.random() - 0.5);
+  idx = 0; pts = 0; userHistory = [];
+  document.getElementById('subTag').innerText = sub;
+  document.getElementById('subjectBox').classList.add('hidden');
+  document.getElementById('resultBox').classList.add('hidden');
+  document.getElementById('quizBox').classList.remove('hidden');
+  showQ();
+}
+
+function startTimer() {
+  clearInterval(timer);
+  timeLeft = 15;
+  document.getElementById('timer').innerText = "⏱ " + timeLeft + "s";
+  timer = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timer').innerText = "⏱ " + timeLeft + "s";
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      userHistory.push({ q: currentList[idx].q, chosen: "समय समाप्त", correct: currentList[idx].o[currentList[idx].a], ok: false });
+      idx++;
+      showQ();
+    }
+  }, 1000);
+}
+
+function showQ() {
+  clearInterval(timer);
+  if (idx >= currentList.length) {

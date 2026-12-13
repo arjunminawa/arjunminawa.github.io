@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PiQuizBuddy - SSC & Railway Quiz</title>
+    <!-- 1. सबसे पहले Pi SDK को यहाँ सही लिंक से लोड करें -->
+    <script src="https://minepi.com"></script>
     <script src="questions.js"></script>
     <style>
         body { font-family: Arial, sans-serif; background: #1e1035; color: white; text-align: center; padding: 15px; margin: 0; }
@@ -44,14 +46,10 @@
     </div>
 
     <script>
-        var sdkScript = document.createElement('script');
-        sdkScript.src = "https:" + "//" + "https://minepi.com";
-        sdkScript.onload = function() {
-            if (window.Pi) {
-                window.Pi.init({ version: "2.0", sandbox: false });
-            }
-        };
-        document.body.appendChild(sdkScript);
+        // 2. पेज लोड होते ही Pi SDK को शुरू (Init) करें
+        if (window.Pi) {
+            window.Pi.init({ version: "2.0", sandbox: false });
+        }
 
         var lang = 'hi';
         var currentQ = 0;
@@ -73,16 +71,15 @@
 
         async function loginWithPi() {
             if (!window.Pi) {
-                alert("कृपया 2 सेकंड रुकें और दोबारा बटन दबाएं।");
+                alert("Pi SDK लोड नहीं हुआ है। कृपया इस ऐप को Pi Browser में खोलें।");
                 return;
             }
             try {
-                window.Pi.init({ version: "2.0", sandbox: false });
                 const auth = await window.Pi.authenticate(['username'], onIncompletePaymentFound);
                 username = auth.user.username;
                 startQuiz();
             } catch (err) {
-                alert("Error: " + err.message);
+                alert("Login Error: " + err.message);
             }
         }
 

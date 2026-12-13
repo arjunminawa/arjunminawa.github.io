@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PiQuizBuddy - Bilingual Quiz</title>
+    <script src="https://minepi.com"></script>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1e1035; color: white; text-align: center; padding: 20px; margin: 0; }
+        .card { background: #2d194d; border-radius: 15px; padding: 20px; max-width: 400px; margin: 20px auto; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        h1 { color: #f6b93b; margin-bottom: 5px; }
+        .btn { background: #f6b93b; color: #1e1035; border: none; padding: 12px 20px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; margin: 8px 0; }
+        .btn-opt { background: #432870; color: white; text-align: left; }
+        .btn-opt:hover { background: #5a3796; }
+        .lang-btn { background: transparent; border: 1px solid #f6b93b; color: #f6b93b; padding: 6px 12px; border-radius: 20px; cursor: pointer; margin-bottom: 15px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>PiQuizBuddy</h1>
+        <button class="lang-btn" onclick="toggleLang()" id="langBtn">Switch to English</button>
+        
+        <!-- Login Screen -->
+        <div id="loginScreen">
+            <p id="welcomeText">Pi Network के साथ क्विज़ खेलें और अपना ज्ञान बढ़ाएं!</p>
+            <button class="btn" onclick="loginWithPi()" id="loginBtn">Pi से लॉगिन करें (Pi Sign-In)</button>
+            <button class="btn" style="background:#555; color:white;" onclick="startGuest()" id="guestBtn">बिना लॉगिन टेस्ट करें</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="hidden">
+            <p id="userGreeting" style="color:#f6b93b; font-size:14px;"></p>
+            <h3 id="questionText"></h3>
+            <div id="optionsBox"></div>
+            <p id="scoreText" style="margin-top:15px; font-weight:bold;"></p>
+        </div>
+    </div>
+
+    <script>
+        const Pi = window.Pi;
+        Pi.init({ version: "2.0", sandbox: true });
+
+        let lang = 'hi';
+        let currentQ = 0;
+        let score = 0;
+        let username = "Pioneer";
+
+        const questions = [
+            {
+                hi: { q: "Pi Network की शुरुआत किस वर्ष हुई थी?", opts: ["2017", "2019", "2021", "2023"], ans: 1 },
+                en: { q: "In which year was Pi Network launched?", opts: ["2017", "2019", "2021", "2023"], ans: 1 }
+            },
+            {
+                hi: { q: "Pi Network के सह-संस्थापक कौन हैं?", opts: ["एलोन मस्क", "डॉ. निकोलस कोककालिस", "सतोशी नाकामोतो", "विटालिक ब्यूटिरिन"], ans: 1 },
+                en: { q: "Who is a co-founder of Pi Network?", opts: ["Elon Musk", "Dr. Nicolas Kokkalis", "Satoshi Nakamoto", "Vitalik Buterin"], ans: 1 }
+            },
+            {
+                hi: { q: "Pi डे (Pi Day) कब मनाया जाता है?", opts: ["14 मार्च", "1 जनवरी", "28 जून", "15 अगस्त"], ans: 0 },
+                en: { q: "When is Pi Day celebrated?", opts: ["March 14", "January 1", "June 28", "August 15"], ans: 0 }
+            }
+        ];
+
+        function toggleLang() {
+            lang = (lang === 'hi') ? 'en' : 'hi';
+            document.getElementById('langBtn').innerText = (lang === 'hi') ? "Switch to English" : "हिंदी में बदलें";
+            document.getElementById('welcomeText').innerText = (lang === 'hi') ? "Pi Network के साथ क्विज़ खेलें और अपना ज्ञान बढ़ाएं!" : "Play quizzes with Pi Network and test your knowledge!";
+            document.getElementById('loginBtn').innerText = (lang === 'hi') ? "Pi से लॉगिन करें (Pi Sign-In)" : "Sign in with Pi";
+            document.getElementById('guestBtn').innerText = (lang === 'hi') ? "बिना लॉगिन टेस्ट करें" : "Test without Login";
+            if (!document.getElementById('quizScreen').classList.contains('hidden')) {
+                loadQuestion();
+            }
+        }
+
+        async function loginWithPi() {
+            try {
+                const auth = await Pi.authenticate(['username'], onIncompletePaymentFound);
+                username = auth.user.username;
+                startQuiz();
+            } catch (err) {
+                alert("Pi Browser में खोलें या टेस्ट मोड इस्तेमाल करें। Error: " + err.message);
+            }
+        }
+
+        function onIncompletePaymentFound(payment) { console.log(payment); }
+
+        function startGuest() {
+            username = "Guest Pioneer";
+            startQuiz();
+        }
+
+        function startQuiz() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            currentQ = 0;
+            score = 0;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            document.getElementById('userGreeting').innerText = (lang === 'hi' ? "स्वागत है, @" : "Welcome, @") + username;
+            if (currentQ >= questions.length) {
+                document.getElementById('questionText').innerText = (lang === 'hi') ? `क्विज़ पूरा हुआ! आपका स्कोर: ${score}/${questions.length}` : `Quiz Completed! Your Score: ${score}/${questions.length}`;
+                document.getElementById('optionsBox').innerHTML = `<button class="btn" onclick="startQuiz()">${lang === 'hi' ? 'फिर से खेलें' : 'Play Again'}</button>`;
+                return;
+            }
+            const qData = questions[currentQ][lang];
+            document.getElementById('questionText').innerText = `Q${currentQ + 1}. ${qData.q}`;
+            const box = document.getElementById('optionsBox');
+            box.innerHTML = "";
+            qData.opts.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "btn btn-opt";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                box.appendChild(btn);
+            });
+            document.getElementById('scoreText').innerText = (lang === 'hi' ? "स्कोर: " : "Score: ") + score;
+        }
+
+        function checkAnswer(selected) {
+            if (selected === questions[currentQ][lang].ans) {
+                score++;
+            }
+            currentQ++;
+            loadQuestion();
+        }
+    </script>
+</body>
+</html>
